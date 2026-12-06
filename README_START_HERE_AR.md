@@ -1,6 +1,6 @@
-# Sleepee — حزمة التسليم الموحدة v1.6.0-rc.2
+# Sleepee — حزمة المراجعة الهندسية v1.7.0-rc.1
 
-**الحالة:** تسليم مصدر موحد بعد التنظيف وإصلاحات التكامل؛ غير معتمد للإنتاج حتى اجتياز بوابات البناء والنشر والاختبار الواقعي.
+**الحالة:** مرشح مراجعة هندسية فقط؛ ليس إصدارًا معتمدًا للإنتاج. لم يثبت نجاح التثبيت النظيف أو فحص TypeScript أو البناء في بيئة إعداد هذه الحزمة.
 
 ## ابدأ من هنا
 
@@ -15,7 +15,7 @@
 ```bash
 cp .env.example .env.local
 # ضع VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY في .env.local فقط
-npm ci
+npm install
 npm run verify:release
 npm run test:labels
 npm run typecheck
@@ -23,7 +23,7 @@ npm run build
 npm run dev
 ```
 
-إذا تعذر `npm ci` بسبب شبكة npm، لا تستبدل lockfile عشوائيًا؛ شغّل التثبيت والبناء في بيئة متصلة أو GitHub Actions. يتضمن المستودع Workflow باسم **Sleepee Quality Gate**.
+لا تستخدم `npm ci` قبل إضافة `package-lock.json` حقيقي مولّد بواسطة npm في بيئة متصلة. لا تنشئ lockfile يدويًا ولا تعتمد على `npm install` بوصفه بديلًا نهائيًا لقفل الاعتماديات. يتضمن المستودع Workflow باسم **Sleepee Quality Gate**، لكنه سيظل يفشل عند غياب lockfile.
 
 ## نقاط أمان لا تتغير بالرفع
 

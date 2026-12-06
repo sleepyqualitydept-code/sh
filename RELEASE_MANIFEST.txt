@@ -8,4 +8,4 @@ Supabase live changes: none.
 Known release blocker: package-lock.json is absent. npm install --package-lock-only could not complete because the package registry was unreachable from this environment. Consequently npm ci, production build, and full TypeScript verification are NOT certified.
 Verified: archive integrity; label geometry test PASS (9 valid sizes, 99 generated elements, 5 invalid sizes rejected).
 Not verified: PostgreSQL migration execution, RLS role matrix, RPC integration, app build, live auth, physical Zebra ZD220 printing.
-Before deployment: run npm install in a network-enabled environment, commit generated package-lock.json, then npm ci, npm run lint, npm run build, npm run verify:release, and sandbox-only SQL tests.
+Before any release decision: generate a genuine package-lock.json using npm in a network-enabled environment; then run npm ci, npm run verify:release, npm run test:labels, npm run typecheck, and npm run build. Test SQL only in an isolated Supabase Sandbox. Do not deploy this candidate.

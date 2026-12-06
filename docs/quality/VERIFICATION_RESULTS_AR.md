@@ -1,23 +1,31 @@
-# نتائج التحقق — حزمة التسليم الموحدة v1.6.0-rc.2
+# نتائج التحقق — v1.7.0-rc.1
 
-## الفحوص المنفذة فعليًا
+## الفحوص المنفذة في إعداد هذه الحزمة
 
 | الفحص | النتيجة |
 |---|---|
-| `node scripts/verify-release.mjs` | PASS؛ 52 ملف مصدر نشط، سبعة أدوار مرجعية، 17 عقد RPC، حواجز SQL/الكتابة المباشرة، lockfile والرسوم |
-| فحص TypeScript/TSX عبر TypeScript `transpileModule` (النسخة العامة المتاحة 5.8.3؛ إصدار المشروع المثبت في lockfile 7.0.2) | PASS؛ 53 ملفًا (52 من `src` + `vite.config.ts`)، صفر أخطاء صياغة أو transpile diagnostics |
-| سلامة ملفات SQL النصية/مخزون API | PASS للفحص الساكن: كل `.rpc()` في الكود لها تعريف في المقترحات؛ مرجع `vw_dashboard_kpis` معرفة كـview، و`service` اسم bucket. ليس فحصًا بمحرك PostgreSQL |
-| سلامة ZIP | يُفحص عند إنشاء الحزمة؛ checksum منفصل معها |
-| اختبار هندسة الملصق | PASS محليًا: 9 مقاسات صحيحة؛ 99 عنصرًا مولدًا مفحوصًا؛ 5 مقاسات غير صالحة مرفوضة؛ عنصر خارج اللوحة مرفوض. الاختبار القابل لإعادة التشغيل: `npm run test:labels`. |
+| سلامة أرشيف المصدر السابق | PASS؛ أمكن قراءة وفك ضغط الملفات |
+| `node scripts/test-label-geometry.mjs` | PASS؛ 9 مقاسات صحيحة، 99 عنصرًا مولدًا، و5 مقاسات غير صحيحة مرفوضة |
+| `node scripts/verify-release.mjs` | BLOCKED؛ يتطلب `package-lock.json` وهو غير موجود |
+| إنشاء lockfile | BLOCKED؛ انتهت محاولة npm بسبب تعذر الوصول إلى npm registry |
+| `npm ci` | NOT RUN؛ لا يوجد lockfile صالح |
+| `npm run typecheck` / `npm run lint` | NOT VERIFIED؛ لم تثبت بيئة الاعتماديات |
+| `npm run build` | NOT VERIFIED |
+| PostgreSQL / RLS / RPC end-to-end | NOT RUN |
+| طباعة Zebra ZD220 الفعلية | NOT RUN |
 
+## حدود الإثبات
 
-## ما تعذر إثباته في البيئة الحالية
+نجاح اختبار هندسة الملصقات لا يثبت نجاح التطبيق كاملًا. لا يجوز وصف البناء أو فحص TypeScript أو migrations أو صلاحيات الأدوار بأنها ناجحة.
 
-- `npm ci`: محاولة الاتصال انتهت بمهلة؛ والمحاولة offline فشلت لأن حزم Vite غير مخزنة في cache. تم تنظيف الإدخالات القديمة غير المستخدمة `tsx/esbuild` من lockfile ومطابقة metadata المعلنة، لكن لا ندّعي أن التثبيت أو البناء نجح.
-- `npm run typecheck` و`npm run build`: لم ينجحا ولم يثبتا؛ يلزمان بعد تثبيت التبعيات في بيئة متصلة.
-- فحص SQL بمحرك PostgreSQL، نشر migrations، RLS end-to-end، Storage، أو اختبار طابعة Zebra ZD220: لم تُنفذ.
-- قاعدة Supabase الحية لم تُعدل، ولم تنفذ أي migration.
+ملفات SQL في `supabase/proposed-migrations/` مراجعة فقط، ولم تُنفذ على Supabase. فحوص قاعدة البيانات التي أرسلها مالك المشروع سابقًا أشارت إلى عدم وجود مخطط التطبيق داخل `public` وقت الفحص؛ يجب إعادة الفحص قبل أي تغيير مستقبلي.
 
-## تفسير الحالة
+## شروط إغلاق مانع الإصدار
 
-هذه حزمة تسليم مصدر موحدة بعد إصلاحات التكامل والتنظيف، وليست شهادة إنتاج. SQL في `supabase/proposed-migrations/` مقترح مراجعة فقط وليس في مجلد تشغيل آلي. الطباعة الفيزيائية ما زالت تفشل بأمان ولا تسجل `printed` دون تكامل طباعة حقيقي. خريطة المراحل وبوابات القبول في `../phases/PHASE_DELIVERY_MATRIX_AR.md`.
+1. في بيئة إنترنت متصلة: `npm install --package-lock-only` ثم مراجعة `package-lock.json` الناتج والتأكد من تطابقه مع `package.json`.
+2. تشغيل `npm ci` من نسخة نظيفة.
+3. تشغيل `npm run verify:release` و`npm run test:labels` و`npm run typecheck` و`npm run build` وتسجيل النتائج الفعلية.
+4. اختبار SQL على Supabase Sandbox مستقل، مع اختبار RLS لكل دور وحالات الرفض.
+5. اختبار الطباعة الفعلية على الطابعة المستهدفة.
+
+**قرار الإصدار:** RC1 حزمة مراجعة قابلة للرفع للفحص، وليست جاهزة للنشر أو التشغيل الإنتاجي.

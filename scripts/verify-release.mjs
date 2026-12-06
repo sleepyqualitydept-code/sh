@@ -66,6 +66,8 @@ const calledRpcs = new Set([...allSource.matchAll(/\.rpc\(\s*['\"]([a-zA-Z_][\w]
 const definedRpcs = new Set([...runtime.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-zA-Z_][\w]*)/gi)].map(m => m[1]));
 for (const rpc of calledRpcs) assert.ok(definedRpcs.has(rpc), `API RPC has no proposed definition: ${rpc}`);
 
+const lockPath = path.join(root, 'package-lock.json');
+assert.ok(fs.existsSync(lockPath), 'package-lock.json is missing. Generate it with npm install --package-lock-only in a network-enabled environment; do not create it manually.');
 const lock = JSON.parse(read('package-lock.json'));
 const pkg = JSON.parse(read('package.json'));
 assert.equal(lock.name, pkg.name, 'Lockfile name differs from package.json');
