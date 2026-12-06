@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -13,13 +14,17 @@ const sourceFiles = walk('src').filter(p => /\.(ts|tsx|js|jsx)$/.test(p));
 const migrationPaths = [
   'supabase/proposed-migrations/20261010_001_sleepee_foundation_schema_v1_6_REVIEW_ONLY.sql',
   'supabase/proposed-migrations/20261010_002_sleepee_runtime_contracts_v1_6_REVIEW_ONLY.sql',
-  'supabase/proposed-migrations/20261010_003_sleepee_authorization_policies_v1_6_REVIEW_ONLY.sql'
+  'supabase/proposed-migrations/20261010_003_sleepee_authorization_policies_v1_6_REVIEW_ONLY.sql',
+  'supabase/proposed-migrations/20261010_004_sleepee_realtime_publication_v1_7_REVIEW_ONLY.sql'
 ];
 const migrations = migrationPaths.map(read);
 const allSource = sourceFiles.map(read).join('\n');
 const runtime = migrations[1];
 const foundation = migrations[0];
 const authz = migrations[2];
+const canonicalReferencePath = 'docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md';
+const canonicalReferenceHash = createHash('sha256').update(read(canonicalReferencePath)).digest('hex');
+assert.equal(canonicalReferenceHash, '42760475c3b7e3058f33fcc0539abacd05aef0c6826c947ba5fd960c1caeb36f', 'Canonical SSoT must remain byte-for-byte unchanged');
 const roles = ['Administrator','Production Manager','Production Operator','Printing Operator','Customer Service User','Warranty Manager','Read Only User'];
 const perms = read('src/security/permissions.ts');
 for (const role of roles) assert.ok(perms.includes(`'${role}'`), `Missing canonical role: ${role}`);
@@ -39,6 +44,18 @@ assert.ok(!/\bdelete\s+from\b/i.test(migrations[2]), 'Authorization migration mu
 assert.ok(/delete from public\.production_order_lines where production_order_id=p_order_id/i.test(runtime), 'Atomic order line replacement must be scoped to one explicitly requested draft order');
 assert.ok(runtime.includes("if p_status not in ('processing','paused','failed','cancelled')"), 'Print success status must remain blocked');
 assert.ok(authz.includes('sleepee_v16_warranty_activations_select'), 'Warranty read RLS policy missing');
+assert.ok(!/or public\.get_current_user_role\(\) in \('Customer Service User','Warranty Manager'\)/i.test(authz), 'Customer Service/Warranty roles must not read every user profile');
+assert.ok(runtime.includes("and v_role in ('Administrator','Production Manager','Production Operator','Printing Operator')"), 'Global search order/batch results must be production-role scoped');
+assert.ok(foundation.includes("job_metadata jsonb not null default '{}'::jsonb"), 'Print jobs must store structured metadata in a JSONB column');
+assert.ok(runtime.includes('select job_metadata into v_meta from public.print_jobs'), 'Print status RPC must update job_metadata, not printer_name');
+assert.ok(runtime.includes('update public.print_jobs set job_metadata = v_meta'), 'Print status persistence must target job_metadata');
+assert.ok(/job_metadata:\s*metaPayload/.test(read('src/api/printJobsApi.ts')), 'Print API must persist structured JSONB metadata');
+assert.ok(/printer_name:\s*printerName/.test(read('src/api/printJobsApi.ts')), 'Print API must keep printer_name as a plain printer identifier');
+assert.ok(/job_metadata/.test(read('src/api/printHistoryApi.ts')), 'Reprint must load immutable template snapshot from normalized job metadata');
+const realtime = migrations[3];
+assert.ok(realtime.includes('alter publication supabase_realtime add table'), 'Realtime publication migration must add only the subscribed tables');
+assert.ok(realtime.includes("'replacement_requests'"), 'Realtime publication must include replacement requests subscription');
+assert.ok(fs.existsSync(path.join(root,'supabase/verification/20261010_004_realtime_verify_v1_7_REVIEW_ONLY.sql')), 'Realtime read-only verification query missing');
 assert.ok(!/create policy[^;]+on public\.warranty_activations[^;]+for\s+(insert|update|delete|all)/is.test(authz), 'Direct warranty mutation policy must not exist');
 assert.ok(!/create policy[^;]+on public\.serial_numbers[^;]+for\s+(insert|update|delete|all)/is.test(authz), 'Direct serial mutation policy must not exist');
 assert.ok(!/create policy[^;]+on public\.print_jobs[^;]+for\s+(update|delete|all)/is.test(authz), 'Direct print job update policy must not exist');
@@ -147,7 +164,11 @@ console.log(JSON.stringify({status:'PASS', checks:[
   'atomic production-order creation and batch creation with partial line allocations',
   'order partial/completed status derived from completed batch allocations',
   'multi-model serial generation and sale-gated warranty activation',
-  'global search customer/service scope and audit allowlist enforced',
+  'global search customer/service and production scopes enforced',
+  'profile visibility narrowed to self/Administrator',
+  'print job metadata normalized into JSONB while preserving legacy reads',
+  'Realtime subscription tables covered by a guarded additive publication migration and read-only verifier',
+  'canonical SSoT SHA-256 matches the preserved original',
   `lockfile dependency closure (${visited.size} package paths)`,
   'no local environment secrets or duplicate root audit reports',
   'editable SVG diagrams and admin bootstrap instructions present'

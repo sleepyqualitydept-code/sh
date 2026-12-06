@@ -1,5 +1,5 @@
 -- ============================================================================
--- SLEEPEE AUTHORIZATION POLICIES — v1.7.0-rc.1 CONSOLIDATED CANDIDATE
+-- SLEEPEE AUTHORIZATION POLICIES — v1.7.0-rc.2 CONSOLIDATED CANDIDATE
 -- REVIEW ONLY. Keep under supabase/proposed-migrations; do not auto-execute.
 -- Intended after 001 foundation + 002 runtime contracts, following owner approval.
 -- Canonical role names only. No direct writes to warranty snapshots, serial history,
@@ -64,7 +64,6 @@ create policy sleepee_v16_profiles_select on public.profiles for select to authe
 using (
   id = (select auth.uid())
   or public.get_current_user_role() = 'Administrator'
-  or public.get_current_user_role() in ('Customer Service User','Warranty Manager')
 );
 create policy sleepee_v16_user_roles_select on public.user_roles for select to authenticated
 using (user_id = (select auth.uid()) or public.get_current_user_role() = 'Administrator');

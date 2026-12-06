@@ -145,20 +145,24 @@ export const printHistoryApi = {
     const originalPrintJobId = existingHistory[0].print_job_id;
     const { data: originalJob, error: originalJobError } = await getClient()
       .from('print_jobs')
-      .select('template_id, printer_name')
+      .select('template_id, printer_name, job_metadata')
       .eq('id', originalPrintJobId)
       .maybeSingle();
     if (originalJobError) throw new Error(`REPRINT_VALIDATION_ERROR: Could not load original print job: ${originalJobError.message}`);
     if (!originalJob?.template_id) {
       throw new Error('REPRINT_VALIDATION_ERROR: The original print job has no template reference, so a safe reprint cannot be queued.');
     }
-    let originalMetadata: any = null;
-    try {
-      originalMetadata = typeof originalJob.printer_name === 'string' && originalJob.printer_name.trim().startsWith('{')
-        ? JSON.parse(originalJob.printer_name)
-        : null;
-    } catch {
-      originalMetadata = null;
+    let originalMetadata: any = originalJob.job_metadata && typeof originalJob.job_metadata === 'object'
+      ? originalJob.job_metadata
+      : null;
+    if (!originalMetadata) {
+      try {
+        originalMetadata = typeof originalJob.printer_name === 'string' && originalJob.printer_name.trim().startsWith('{')
+          ? JSON.parse(originalJob.printer_name)
+          : null;
+      } catch {
+        originalMetadata = null;
+      }
     }
     const originalTemplateSnapshot = originalMetadata?.template_snapshot;
     if (!originalTemplateSnapshot || !Array.isArray(originalTemplateSnapshot.elements)) {

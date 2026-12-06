@@ -1,5 +1,5 @@
 -- ============================================================================
--- SLEEPEE RUNTIME CONTRACTS — v1.7.0-rc.1 CONSOLIDATED CANDIDATE
+-- SLEEPEE RUNTIME CONTRACTS — v1.7.0-rc.2 CONSOLIDATED CANDIDATE
 -- STATUS: REVIEW ONLY. NOT IN supabase/migrations; DO NOT EXECUTE BEFORE APPROVAL.
 -- Intended order: 001 foundation -> 002 this runtime RPC set -> 003 policies/grants.
 -- Source: canonical SSoT + verified legacy Phase 09/10-18 RPC contracts, reconciled
@@ -744,11 +744,15 @@ begin
 
     union all
     select 'order', po.id, po.order_number, jsonb_build_object('status',po.status), po.created_at
-    from public.production_orders po where po.order_number ilike '%' || v_query || '%'
+    from public.production_orders po
+    where po.order_number ilike '%' || v_query || '%'
+      and v_role in ('Administrator','Production Manager','Production Operator','Printing Operator')
 
     union all
     select 'batch', pb.id, pb.batch_number, jsonb_build_object('status',pb.status), pb.created_at
-    from public.production_batches pb where pb.batch_number ilike '%' || v_query || '%'
+    from public.production_batches pb
+    where pb.batch_number ilike '%' || v_query || '%'
+      and v_role in ('Administrator','Production Manager','Production Operator','Printing Operator')
   ) x
   order by x.created_at desc
   limit 60;
@@ -1213,7 +1217,6 @@ as $$
 declare
   v_user uuid := auth.uid();
   v_role text;
-  v_raw text;
   v_meta jsonb;
   v_current text;
 begin
@@ -1224,15 +1227,9 @@ begin
     raise exception 'INVALID_PRINT_JOB_STATUS: The client cannot mark a job printed or request an unsupported status.';
   end if;
 
-  select printer_name into v_raw from public.print_jobs where id = p_job_id for update;
+  select job_metadata into v_meta from public.print_jobs where id = p_job_id for update;
   if not found then raise exception 'PRINT_JOB_NOT_FOUND'; end if;
-
-  begin
-    v_meta := v_raw::jsonb;
-    if jsonb_typeof(v_meta) <> 'object' then v_meta := '{}'::jsonb; end if;
-  exception when others then
-    v_meta := jsonb_build_object('printer', coalesce(nullif(v_raw,''), 'Zebra ZD220 Direct Thermal'));
-  end;
+  if jsonb_typeof(v_meta) is distinct from 'object' then v_meta := '{}'::jsonb; end if;
   v_current := coalesce(v_meta->>'status', 'pending');
 
   if not (
@@ -1248,7 +1245,7 @@ begin
     'status', p_status,
     'error_message', nullif(trim(coalesce(p_error_message,'')), '')
   );
-  update public.print_jobs set printer_name = v_meta::text where id = p_job_id;
+  update public.print_jobs set job_metadata = v_meta where id = p_job_id;
   insert into public.audit_logs(table_name, record_id, action_type, old_data, new_data, performed_by)
   values ('print_jobs', p_job_id, 'UPDATE', jsonb_build_object('status',v_current), jsonb_build_object('status',p_status), v_user);
   return p_job_id;

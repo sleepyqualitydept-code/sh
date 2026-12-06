@@ -1,9 +1,9 @@
-# GitHub وGoogle AI Studio — طريقة التسليم
+# تسليم Sleepee بين GitHub وGoogle AI Studio
 
-1. احتفظ بنسخة احتياطية خارج المستودع الحالي.
-2. فك `SLEEPEE_v1.7.0_CONSOLIDATED_SOURCE_CANDIDATE.zip` في مجلد منفصل، ثم استبدل ملفات العمل بالمجلد بعد التأكد من بقاء `.git` فقط في مستودع GitHub Desktop وعدم نسخ أي ملف `.env`.
-3. شغّل بوابات `npm ci`, `npm run verify:release`, `npm run typecheck`, `npm run build` محليًا أو عبر GitHub Actions.
-4. بعد مراجعة فرق الملفات، أنشئ commit وpush واحدًا إلى `main`.
-5. في Google AI Studio استورد المصدر يدويًا. راجع كل تعديل في diff قبل إرجاعه إلى GitHub. لا توجد مزامنة تلقائية.
+1. ابدأ من أرشيف `SLEEPEE_v1.7.0-rc.2_FINAL_CONSOLIDATED_CANDIDATE.zip` بعد حفظ نسخة احتياطية.
+2. ارفع محتوياته إلى المستودع `sleepyqualitydept-code/v1.7` والفرع `main`، بما في ذلك `package.json` و`package-lock.json` معًا.
+3. شغّل GitHub Actions وانتظر نجاح `npm ci` و`verify:release` و`test:labels` و`typecheck` و`build`.
+4. استورد نسخة GitHub المحدّثة إلى Google AI Studio. لا تعتبر نسخة AI Studio مستقلة عن GitHub؛ راجع أي تعديل في Git diff قبل اعتماده.
+5. بعد ذلك فقط اربط Supabase وافحص المخطط الحي قبل اختيار أو تنفيذ أي SQL.
 
-لا تنفذ SQL عند مجرد رفع الكود. مراجعة Supabase مشروع منفصل يتطلب فحص المخطط الحي، backup وموافقة صريحة.
+لا تنفذ ملفات `REVIEW_ONLY` تلقائيًا. يتطلب تغيير قاعدة البيانات مقارنة المخطط، نسخة احتياطية قابلة للاستعادة، بيئة اختبار، اختبار أدوار وصلاحيات، وموافقة صريحة.

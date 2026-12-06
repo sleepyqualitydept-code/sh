@@ -1,5 +1,5 @@
 -- ============================================================================
--- SLEEPEE DATABASE FOUNDATION — v1.7.0-rc.1 CONSOLIDATED CANDIDATE — REVIEW ONLY
+-- SLEEPEE DATABASE FOUNDATION — v1.7.0-rc.2 CONSOLIDATED CANDIDATE — REVIEW ONLY
 -- Current location: supabase/proposed-migrations/ (NOT supabase/migrations/)
 -- Status: REVIEW ONLY — DO NOT EXECUTE UNTIL OWNER APPROVAL
 -- Authoritative business reference: Sleepee_Single_Source_Of_Truth_v1.0
@@ -302,6 +302,8 @@ create table public.print_jobs (
   id uuid primary key default gen_random_uuid(),
   template_id uuid not null references public.label_templates(id) on delete restrict,
   printer_name text not null,
+  -- Structured job state/layout snapshot belongs in JSONB, not the printer-name field.
+  job_metadata jsonb not null default '{}'::jsonb check (jsonb_typeof(job_metadata) = 'object'),
   copies integer not null check (copies > 0),
   created_by uuid references public.profiles(id) on delete restrict,
   created_at timestamptz not null default now()
@@ -924,7 +926,7 @@ values
 
 commit;
 
--- END OF REVIEW DRAFT — v1.7.0-rc.1 CONSOLIDATED CANDIDATE.
+-- END OF REVIEW DRAFT — v1.7.0-rc.2 CONSOLIDATED CANDIDATE.
 -- Includes service_case_id linkage for the customer-service-to-replacement workflow.
 -- Must remain in docs/proposed-migrations until owner approval; do not run automatically.
 -- Do not execute until the review report's blockers/decisions are acknowledged.

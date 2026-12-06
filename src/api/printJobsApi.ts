@@ -54,39 +54,37 @@ export interface PrintJob {
 }
 
 // Helpers to serialize and deserialize PostgreSQL metadata
-function encodePrinterPayload(meta: PrintJobMetadata): string {
-  return JSON.stringify(meta);
-}
-
-function parsePrinterPayload(raw: string, fallbackId: string): PrintJobMetadata {
-  try {
-    if (raw && (raw.startsWith('{') || raw.startsWith('['))) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        return {
-          job_number: parsed.job_number || `JOB-${new Date().getFullYear()}-${fallbackId.slice(0, 8).toUpperCase()}`,
-          batch_id: parsed.batch_id || '',
-          printer: parsed.printer || 'Zebra ZD220 Direct Thermal',
-          status: parsed.status || 'pending',
-          total_labels: Number(parsed.total_labels) || 0,
-          printed_labels: Number(parsed.printed_labels) || 0,
-          failed_labels: Number(parsed.failed_labels) || 0,
-          error_message: parsed.error_message || undefined,
-          is_reprint: !!parsed.is_reprint,
-          reprint_reason: parsed.reprint_reason || undefined,
-          target_serial_id: parsed.target_serial_id || undefined,
-          template_snapshot: parsed.template_snapshot && typeof parsed.template_snapshot === 'object' ? parsed.template_snapshot : undefined
-        };
-      }
-    }
-  } catch (err) {
-    // raw string is simple printer name
+function parsePrinterPayload(rawMetadata: unknown, rawPrinterName: unknown, fallbackId: string): PrintJobMetadata {
+  let parsed: any = null;
+  if (rawMetadata && typeof rawMetadata === 'object' && !Array.isArray(rawMetadata)) {
+    parsed = rawMetadata;
+  } else if (typeof rawMetadata === 'string' && rawMetadata.trim()) {
+    try { parsed = JSON.parse(rawMetadata); } catch { parsed = null; }
   }
-
+  // Backward compatibility for older rows where job metadata was serialized into printer_name.
+  if (!parsed && typeof rawPrinterName === 'string' && rawPrinterName.trim().startsWith('{')) {
+    try { parsed = JSON.parse(rawPrinterName); } catch { parsed = null; }
+  }
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    return {
+      job_number: parsed.job_number || `JOB-${new Date().getFullYear()}-${fallbackId.slice(0, 8).toUpperCase()}`,
+      batch_id: parsed.batch_id || '',
+      printer: parsed.printer || (typeof rawPrinterName === 'string' ? rawPrinterName : '') || 'Zebra ZD220 Direct Thermal',
+      status: parsed.status || 'pending',
+      total_labels: Number(parsed.total_labels) || 0,
+      printed_labels: Number(parsed.printed_labels) || 0,
+      failed_labels: Number(parsed.failed_labels) || 0,
+      error_message: parsed.error_message || undefined,
+      is_reprint: !!parsed.is_reprint,
+      reprint_reason: parsed.reprint_reason || undefined,
+      target_serial_id: parsed.target_serial_id || undefined,
+      template_snapshot: parsed.template_snapshot && typeof parsed.template_snapshot === 'object' ? parsed.template_snapshot : undefined
+    };
+  }
   return {
     job_number: `JOB-${new Date().getFullYear()}-${fallbackId.slice(0, 8).toUpperCase()}`,
     batch_id: '',
-    printer: raw || 'Zebra ZD220 Direct Thermal',
+    printer: typeof rawPrinterName === 'string' && rawPrinterName.trim() ? rawPrinterName : 'Zebra ZD220 Direct Thermal',
     status: 'pending',
     total_labels: 0,
     printed_labels: 0,
@@ -110,7 +108,7 @@ export const printJobsApi = {
     // Map database records and enrich with batch details
     const jobs: PrintJob[] = [];
     for (const row of data) {
-      const meta = parsePrinterPayload(row.printer_name, row.id);
+      const meta = parsePrinterPayload(row.job_metadata, row.printer_name, row.id);
       
       let batchData: any = null;
       if (meta.batch_id) {
@@ -160,7 +158,7 @@ export const printJobsApi = {
     if (error) throw error;
     if (!data) return null;
 
-    const meta = parsePrinterPayload(data.printer_name, data.id);
+    const meta = parsePrinterPayload(data.job_metadata, data.printer_name, data.id);
     let batchData: any = null;
     if (meta.batch_id) {
       try {
@@ -366,7 +364,8 @@ export const printJobsApi = {
       .from('print_jobs')
       .insert([{
         template_id: template.id,
-        printer_name: encodePrinterPayload(metaPayload),
+        printer_name: printerName,
+        job_metadata: metaPayload,
         copies: safeCopies,
         created_by: userId || null
       }])

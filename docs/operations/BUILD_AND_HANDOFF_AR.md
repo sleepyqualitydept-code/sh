@@ -7,6 +7,7 @@
    ```bash
    npm ci
    npm run verify:release
+   npm run test:labels
    npm run typecheck
    npm run build
    npm run dev
@@ -21,6 +22,6 @@
 
 ## Supabase
 - لا يوجد مشروع جديد أو تعديل حي ضمن هذه الحزمة.
-- ملفات `001`, `002`, `003` في `supabase/proposed-migrations/` فقط.
+- ملفات `001` إلى `004` في `supabase/proposed-migrations/` فقط؛ الملف `004` يضيف اشتراكات Realtime المقصودة بصورة مشروطة.
 - نفّذ الفحص الحي للـschema أولًا، خذ backup، قارن كل كائن، اراجع RLS/RPC، ثم اطلب موافقة مالك النظام قبل SQL.
 - لا تعِد إدخال SQL التاريخي المستبعد. ملفات `supabase/verification/` استعلامات قراءة فقط بعد نشر معتمد.
