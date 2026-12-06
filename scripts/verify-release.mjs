@@ -28,7 +28,7 @@ for (const obsolete of ['Warranty Officer','Customer Service Agent','Service Man
 }
 assert.ok(foundation.includes('create table public.models'), 'Canonical models entity missing');
 assert.ok(!/create\s+table\s+(if\s+not\s+exists\s+)?public\.products\b/i.test(foundation), 'Duplicate products table must not be created');
-for (const rpc of ['activate_warranty','record_warranty_event','generate_serials','create_service_case_v2','record_service_case_note','update_service_case_status_v2','create_replacement_request_for_case_v1','update_replacement_status_v2','approve_replacement_v2','admin_set_user_role','public_verify_warranty','global_search','get_dashboard_kpis','update_print_job_status_v1','replace_production_order_lines_v1','update_production_batch_status_v1']) {
+for (const rpc of ['activate_warranty','record_warranty_event','generate_serials','create_service_case_v2','record_service_case_note','update_service_case_status_v2','create_replacement_request_for_case_v1','update_replacement_status_v2','approve_replacement_v2','admin_set_user_role','public_verify_warranty','global_search','get_dashboard_kpis','update_print_job_status_v1','replace_production_order_lines_v1','update_production_batch_status_v1','update_production_order_status_v1','create_production_order_v1','create_production_batch_v1']) {
   assert.ok(new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.${rpc}\\b`, 'i').test(runtime), `Missing runtime RPC: ${rpc}`);
 }
 for (const bad of [/\bdrop\s+(table|schema|function|policy)\b/i,/\btruncate\s+table\b/i]) {
@@ -46,6 +46,33 @@ assert.ok(!/create policy[^;]+on public\.production_batches[^;]+for\s+update/is.
 assert.ok(!/create policy[^;]+on public\.production_order_lines[^;]+for\s+(update|delete|all)/is.test(authz), 'Order-line edits must use an atomic RPC');
 assert.ok(!/\.from\(['"]products['"]\)/.test(allSource), 'An API still directly queries products');
 assert.ok(/rpc\(['"]update_print_job_status_v1['"]/.test(read('src/api/printJobsApi.ts')), 'Print job status API does not use the controlled RPC');
+assert.ok(/rpc\(['"]create_production_order_v1['"]/.test(read('src/api/productionOrdersApi.ts')), 'Production order creation must use an atomic RPC');
+assert.ok(/p_sales_channel:\s*salesChannel/.test(read('src/api/productionOrdersApi.ts')), 'Production order creation must persist its selected canonical sales channel');
+assert.ok(/قناة البيع/.test(read('src/components/ProductionView.tsx')) && /قناة البيع/.test(read('src/components/ProductionWizardView.tsx')), 'Both production entry points must require a sales channel');
+assert.ok(/rpc\(['"]create_production_batch_v1['"]/.test(read('src/api/batchesApi.ts')), 'Batch creation must use an atomic RPC');
+assert.ok(foundation.includes('create table public.production_batch_lines'), 'Batch-to-order-line allocation table missing');
+assert.ok(authz.includes('sleepee_v16_batch_lines_select'), 'Batch allocation read policy missing');
+assert.ok(!/create policy[^;]+on public\.production_batch_lines[^;]+for\s+(insert|update|delete|all)/is.test(authz), 'Batch allocations must be written only by the atomic RPC');
+assert.ok(runtime.includes('BATCH_ALLOCATION_EXCEEDS_ORDER_LINE'), 'Batch allocation must enforce ordered quantity caps');
+assert.ok(runtime.includes('PARTIAL_COMPLETION_DERIVED'), 'Partial completion must be derived from completed batch allocations');
+assert.ok(/p_allocations jsonb/.test(runtime), 'Batch allocation RPC must accept explicit order-line quantities');
+assert.ok(/p_allocations:\s*allocations/.test(read('src/api/batchesApi.ts')), 'Batch API must pass explicit allocations to its RPC');
+assert.ok(/openBatchAllocation/.test(read('src/components/ProductionView.tsx')), 'Production UI must allow partial batch quantity allocation');
+assert.ok(/rpc\(['"]update_production_order_status_v1['"]/.test(read('src/api/productionOrdersApi.ts')), 'Production order status API does not use the guarded RPC');
+assert.ok(!/\.from\(['"]production_orders['"]\)[\s\S]{0,220}\.update\s*\(/.test(read('src/api/productionOrdersApi.ts')), 'Production order status must not be updated directly from the browser');
+assert.ok(runtime.includes("v_role in ('Administrator','Customer Service User','Warranty Manager')"), 'Global search must scope customer/service-case records to service roles');
+assert.ok(runtime.includes('AUDIT_TABLE_NOT_ALLOWED'), 'Application audit RPC must enforce a business-table allowlist');
+assert.ok(runtime.includes('FORBIDDEN_AUDIT_SCOPE'), 'Application audit RPC must enforce role-to-table scope');
+assert.ok(runtime.includes('SERIAL_NOT_SOLD'), 'Warranty RPC must require printed/sold serial and consumer invoice');
+assert.ok(/insert into public\.serial_history\(serial_id, event_type, event_date, notes, created_by\)[\s\S]{0,180}values \(p_serial_id, 'service'/i.test(runtime), 'Opening a service case must append serial service history');
+assert.ok(!/security definer\s+security definer/i.test(runtime), 'Duplicate SECURITY DEFINER clause found in runtime SQL');
+assert.ok(/v_order\.status not in \('draft','planned'\)/.test(runtime), 'Order-line replacement must be limited to draft/planned orders');
+assert.ok(runtime.includes('or c.phone ilike'), 'Global search must support customer phone search');
+assert.ok(runtime.includes('wa.invoice_number ilike'), 'Global search must support invoice number search');
+assert.ok(runtime.includes('group by pol.model_id'), 'Serial generation must support multi-model orders');
+assert.ok(!/grant select, insert, update, delete on public\.production_orders to authenticated/i.test(authz), 'Direct production order UPDATE grant must remain disabled');
+assert.ok(!/create policy[^;]+on public\.production_orders[^;]+for\s+update/is.test(authz), 'Direct production order UPDATE policy must remain disabled');
+assert.ok(!/logAudit\(['"](?:GENERATE_SERIALS|UPDATE_BATCH_STATUS|CREATE_SERVICE_CASE|ADD_CASE_NOTE|UPDATE_CASE_STATUS|CREATE_REPLACEMENT|UPDATE_REPLACEMENT_STATUS|UPDATE_ORDER_STATUS)/.test(read('src/App.tsx')), 'RPC-owned events must not be written twice from the browser');
 assert.ok(!/\.from\(['"]warranty_activations['"]\)\s*\.update|\.from\(['"]warranty_activations['"]\)\s*\.insert/.test(allSource), 'Client writes warranty activations directly');
 assert.ok(/rpc\(['"]replace_production_order_lines_v1['"]/.test(read('src/api/productionOrdersApi.ts')), 'Order line replacement is not atomic');
 assert.ok(/rpc\(['"]update_production_batch_status_v1['"]/.test(read('src/api/batchesApi.ts')), 'Batch status API does not use controlled RPC');
@@ -116,6 +143,11 @@ console.log(JSON.stringify({status:'PASS', checks:[
   'no destructive SQL in proposed migrations',
   'no direct warranty/serial/print-success writes',
   'controlled print-state RPC wired from API',
+  'guarded production-order state RPC wired from API',
+  'atomic production-order creation and batch creation with partial line allocations',
+  'order partial/completed status derived from completed batch allocations',
+  'multi-model serial generation and sale-gated warranty activation',
+  'global search customer/service scope and audit allowlist enforced',
   `lockfile dependency closure (${visited.size} package paths)`,
   'no local environment secrets or duplicate root audit reports',
   'editable SVG diagrams and admin bootstrap instructions present'

@@ -7,7 +7,7 @@ WITH expected(table_name) AS (
     ('profiles'), ('user_roles'),
     ('categories'), ('brands'), ('models'), ('mattress_sizes'), ('product_types'),
     ('customers'),
-    ('production_orders'), ('production_order_lines'), ('production_batches'),
+    ('production_orders'), ('production_order_lines'), ('production_batches'), ('production_batch_lines'),
     ('serial_numbers'), ('serial_history'),
     ('label_templates'), ('print_jobs'), ('print_history'),
     ('warranty_policies'), ('warranty_activations'),

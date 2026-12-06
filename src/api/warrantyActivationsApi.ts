@@ -492,8 +492,8 @@ export const warrantyActivationsApi = {
       throw new Error(`SERIAL_NOT_FOUND: Serial Number "${cleanSerial}" is not registered in the production database.`);
     }
 
-    if (serial.status === 'closed' || serial.status === 'replacement') {
-      throw new Error(`SERIAL_NOT_ELIGIBLE: Serial Number ${serial.serial_number} has status "${serial.status}" and is not eligible for warranty activation.`);
+    if (serial.status !== 'printed' && serial.status !== 'sold') {
+      throw new Error(`SERIAL_NOT_SOLD: Serial Number ${serial.serial_number} must have a printed label and a consumer invoice before warranty activation. Current status: ${serial.status}.`);
     }
 
     // 2. Check for Duplicate Activation (Rule: Serial can have only ONE warranty activation)

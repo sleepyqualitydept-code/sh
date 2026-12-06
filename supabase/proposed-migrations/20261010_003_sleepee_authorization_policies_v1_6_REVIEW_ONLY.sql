@@ -1,5 +1,5 @@
 -- ============================================================================
--- SLEEPEE AUTHORIZATION POLICIES — v1.6.0-rc.2
+-- SLEEPEE AUTHORIZATION POLICIES — v1.7.0-rc.1 CONSOLIDATED CANDIDATE
 -- REVIEW ONLY. Keep under supabase/proposed-migrations; do not auto-execute.
 -- Intended after 001 foundation + 002 runtime contracts, following owner approval.
 -- Canonical role names only. No direct writes to warranty snapshots, serial history,
@@ -26,7 +26,7 @@ end $$;
 revoke all privileges on table
   public.profiles, public.user_roles,
   public.categories, public.brands, public.models, public.mattress_sizes, public.product_types,
-  public.customers, public.production_orders, public.production_order_lines, public.production_batches,
+  public.customers, public.production_orders, public.production_order_lines, public.production_batches, public.production_batch_lines,
   public.serial_numbers, public.serial_history,
   public.label_templates, public.print_jobs, public.print_history,
   public.warranty_policies, public.warranty_activations,
@@ -41,9 +41,9 @@ grant select on public.profiles, public.user_roles to authenticated;
 grant select on public.categories, public.brands, public.models, public.mattress_sizes, public.product_types to authenticated;
 grant insert, update, delete on public.categories, public.brands, public.models, public.mattress_sizes, public.product_types to authenticated;
 grant select, insert on public.customers to authenticated;
-grant select, insert, update, delete on public.production_orders to authenticated;
-grant select, insert on public.production_order_lines to authenticated;
-grant select, insert on public.production_batches to authenticated;
+grant select on public.production_orders to authenticated;
+grant select on public.production_order_lines to authenticated;
+grant select on public.production_batches, public.production_batch_lines to authenticated;
 grant select on public.serial_numbers, public.serial_history to authenticated;
 grant select, insert, update, delete on public.label_templates to authenticated;
 grant select, insert on public.print_jobs to authenticated;
@@ -106,25 +106,19 @@ with check (public.get_current_user_role() in ('Administrator','Customer Service
 -- Production order and line reads support traceability. Mutation is Admin/Production Manager only.
 create policy sleepee_v16_production_orders_select on public.production_orders for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager','Production Operator','Printing Operator','Customer Service User','Warranty Manager','Read Only User'));
-create policy sleepee_v16_production_orders_insert on public.production_orders for insert to authenticated
-with check (public.get_current_user_role() in ('Administrator','Production Manager'));
-create policy sleepee_v16_production_orders_update on public.production_orders for update to authenticated
-using (public.get_current_user_role() in ('Administrator','Production Manager'))
-with check (public.get_current_user_role() in ('Administrator','Production Manager'));
-create policy sleepee_v16_production_orders_delete_orphan_draft on public.production_orders for delete to authenticated
-using (public.get_current_user_role() in ('Administrator','Production Manager') and status='draft'
-  and not exists (select 1 from public.production_order_lines l where l.production_order_id = production_orders.id));
+-- order insert policy removed: use the validated SECURITY DEFINER domain RPC.
+-- Production order status changes are RPC-only via update_production_order_status_v1.
+-- order delete policy removed: use the validated SECURITY DEFINER domain RPC.
 create policy sleepee_v16_production_lines_select on public.production_order_lines for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager','Production Operator','Printing Operator','Customer Service User','Warranty Manager','Read Only User'));
-create policy sleepee_v16_production_lines_insert on public.production_order_lines for insert to authenticated
-with check (public.get_current_user_role() in ('Administrator','Production Manager')
-  and exists (select 1 from public.production_orders po where po.id=production_order_id and po.status='draft'));
+-- order line insert policy removed: use the validated SECURITY DEFINER domain RPC.
 
 -- Batch maintenance is role-controlled; serial identities/status/history remain RPC-only.
 create policy sleepee_v16_batches_select on public.production_batches for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager','Production Operator','Printing Operator','Customer Service User','Warranty Manager','Read Only User'));
-create policy sleepee_v16_batches_insert on public.production_batches for insert to authenticated
-with check (public.get_current_user_role() in ('Administrator','Production Manager','Production Operator'));
+create policy sleepee_v16_batch_lines_select on public.production_batch_lines for select to authenticated
+using (public.get_current_user_role() in ('Administrator','Production Manager','Production Operator','Printing Operator','Customer Service User','Warranty Manager','Read Only User'));
+-- Batch header and allocation writes remain RPC-only.
 create policy sleepee_v16_serial_numbers_select on public.serial_numbers for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager','Production Operator','Printing Operator','Customer Service User','Warranty Manager','Read Only User'));
 create policy sleepee_v16_serial_history_select on public.serial_history for select to authenticated
@@ -183,28 +177,28 @@ using (public.get_current_user_role() = 'Administrator');
 create policy sleepee_v16_model_engineering_select on public.model_engineering_specs for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_model_engineering_write on public.model_engineering_specs for all to authenticated
-using (public.get_current_user_role() = 'Administrator')
-with check (public.get_current_user_role() = 'Administrator');
+using (public.get_current_user_role() in ('Administrator','Production Manager'))
+with check (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_bom_versions_select on public.product_bom_versions for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_bom_versions_write on public.product_bom_versions for all to authenticated
-using (public.get_current_user_role() = 'Administrator')
-with check (public.get_current_user_role() = 'Administrator');
+using (public.get_current_user_role() in ('Administrator','Production Manager'))
+with check (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_bom_components_select on public.product_bom_components for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_bom_components_write on public.product_bom_components for all to authenticated
-using (public.get_current_user_role() = 'Administrator')
-with check (public.get_current_user_role() = 'Administrator');
+using (public.get_current_user_role() in ('Administrator','Production Manager'))
+with check (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_routing_versions_select on public.manufacturing_routing_versions for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_routing_versions_write on public.manufacturing_routing_versions for all to authenticated
-using (public.get_current_user_role() = 'Administrator')
-with check (public.get_current_user_role() = 'Administrator');
+using (public.get_current_user_role() in ('Administrator','Production Manager'))
+with check (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_routing_steps_select on public.manufacturing_routing_steps for select to authenticated
 using (public.get_current_user_role() in ('Administrator','Production Manager'));
 create policy sleepee_v16_routing_steps_write on public.manufacturing_routing_steps for all to authenticated
-using (public.get_current_user_role() = 'Administrator')
-with check (public.get_current_user_role() = 'Administrator');
+using (public.get_current_user_role() in ('Administrator','Production Manager'))
+with check (public.get_current_user_role() in ('Administrator','Production Manager'));
 
 -- Private service bucket. Objects must be inside a real accessible service case folder.
 create policy sleepee_v16_service_objects_select on storage.objects for select to authenticated

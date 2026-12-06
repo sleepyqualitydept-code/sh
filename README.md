@@ -1,12 +1,11 @@
 # Sleepee Manufacturing, Warranty & Customer Service Platform
 
-Engineering review candidate **v1.7.0-rc.1**. React + TypeScript + Vite + Supabase; no Firebase.
+Consolidated source candidate for v1.7.0-rc.1. Built with React, TypeScript, Vite and Supabase.
 
-Start with [`README_START_HERE_AR.md`](README_START_HERE_AR.md) (Arabic), then `docs/README_AR.md`.
+- Arabic setup and upload instructions: `README_START_HERE_AR.md` and `FINAL_PACKAGE_README_AR.md`.
+- Final code-level status and remaining live gates: `docs/quality/FINAL_RELEASE_STATUS_AR.md`.
+- Canonical business source: `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md` (preserve unchanged).
+- SQL files are proposals only under `supabase/proposed-migrations/`; do not auto-run them.
+- Keep the genuine `package-lock.json` from the existing v1.7-main folder when extracting this archive over it.
 
-- Authoritative business reference: `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md`.
-- The SSoT must not be rewritten by implementation documents.
-- Proposed Supabase SQL is review-only and has not been executed.
-- `package-lock.json` is absent. `npm ci`, TypeScript verification, and production build have not been certified. Generate a genuine lockfile in a network-enabled environment before using `npm ci`.
-- Physical Zebra printing remains unverified.
-- Google AI Studio handoff is manual; this package does not enable automatic synchronization.
+This archive is not a production deployment and does not certify Supabase live behavior or physical printer operation.

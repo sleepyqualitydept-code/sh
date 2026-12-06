@@ -96,7 +96,6 @@ export default function ReplacementsView({ replacements, cases, serials, brands:
       setReason('');
       setSelectedCaseId('');
       setShowRequestForm(false);
-      onLogAudit('Replacement Requested', `تم تقديم طلب استبدال للتذكرة ${linkedCase.caseNumber || linkedCase.id}`);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'تعذر إنشاء طلب الاستبدال.');
     } finally {
@@ -109,7 +108,6 @@ export default function ReplacementsView({ replacements, cases, serials, brands:
     setBusyRequestId(rep.id);
     try {
       await onUpdateReplacementStatus(rep.id, status);
-      onLogAudit('UPDATE_REPLACEMENT_STATUS', `Updated Replacement ${rep.id} to ${status}`);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'تعذر تحديث حالة طلب الاستبدال.');
     } finally {

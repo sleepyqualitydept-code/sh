@@ -137,7 +137,11 @@ function AppContent() {
       await auditLogsApi.recordApplicationEvent({
         tableName,
         recordId,
-        actionType: action.startsWith('CREATE') ? 'INSERT' : action.startsWith('DELETE') ? 'DELETE' : 'UPDATE',
+        actionType: (action.startsWith('DELETE') || action.endsWith('_DELETED'))
+          ? 'DELETE'
+          : (action.startsWith('CREATE') || action.startsWith('ADD_') || action.endsWith('_CREATED') || action.endsWith('_DUPLICATED') || action === 'PRINT_REQUESTED' || action === 'REPRINT_REQUESTED')
+            ? 'INSERT'
+            : 'UPDATE',
         details: { action, details }
       });
       const updatedLogs = await auditLogsApi.getAll();
@@ -188,6 +192,9 @@ function AppContent() {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'production_orders' }, () => {
           loadDatabaseData();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'production_batches' }, () => {
+          loadDatabaseData();
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'service_cases' }, () => {
           loadDatabaseData();
         })
@@ -224,11 +231,11 @@ function AppContent() {
     }
   };
 
-  const handleAddOrder = async (lines: any[]) => {
-    const newOrder = await productionOrdersApi.createOrder(lines, user?.id);
+  const handleAddOrder = async (lines: any[], salesChannel: string) => {
+    const newOrder = await productionOrdersApi.createOrder(lines, salesChannel);
     const updatedOrders = await productionOrdersApi.getAll();
     setOrders(updatedOrders);
-    logAudit('CREATE_ORDER', `Created Production Order ${newOrder.order_number || newOrder.id}`, newOrder.id, 'production_orders');
+    // create_production_order_v1 writes its audit event atomically in PostgreSQL.
     return newOrder;
   };
 
@@ -236,15 +243,16 @@ function AppContent() {
     const updatedOrder = await productionOrdersApi.updateStatus(orderId, newStatus, user?.id);
     const updatedOrders = await productionOrdersApi.getAll();
     setOrders(updatedOrders);
-    logAudit('UPDATE_ORDER_STATUS', `Updated Order ${orderId} to ${newStatus}`, orderId, 'production_orders');
+    // The guarded database RPC writes the authoritative audit event in the same transaction.
     return updatedOrder;
   };
 
-  const handleCreateBatch = async (orderId: string) => {
-    const newBatch = await batchesApi.createBatch(orderId);
-    const updatedBatches = await batchesApi.getAll();
+  const handleCreateBatch = async (orderId: string, allocations?: Array<{ production_order_line_id: string; quantity: number }>) => {
+    const newBatch = await batchesApi.createBatch(orderId, allocations);
+    const [updatedBatches, updatedOrders] = await Promise.all([batchesApi.getAll(), productionOrdersApi.getAll()]);
     setBatches(updatedBatches);
-    logAudit('CREATE_BATCH', `Created Production Batch ${newBatch.batch_number || newBatch.id}`, newBatch.id, 'production_batches');
+    setOrders(updatedOrders);
+    // The RPC records the order transition and batch allocations atomically.
     return newBatch;
   };
 
@@ -254,46 +262,41 @@ function AppContent() {
     const updatedBatches = await batchesApi.getAll();
     setSerials(updatedSerials);
     setBatches(updatedBatches);
-    logAudit('GENERATE_SERIALS', `Generated barcodes for batch ${batchId}`, batchId, 'production_batches');
     return generatedResult;
   };
 
   const handleUpdateBatchStatus = async (batchId: string, status: ProductionBatch['status']) => {
     await batchesApi.updateStatus(batchId, status);
-    setBatches(prev => prev.map(b => b.id === batchId ? { ...b, status } : b));
-    logAudit('UPDATE_BATCH_STATUS', `Updated batch ${batchId} to ${status}`, batchId, 'production_batches');
+    const [updatedBatches, updatedOrders] = await Promise.all([batchesApi.getAll(), productionOrdersApi.getAll()]);
+    setBatches(updatedBatches);
+    setOrders(updatedOrders);
   };
 
   const handleUpdateSerialsStatus = async (serialIds: string[], status: Serial['status']) => {
     await serialNumbersApi.updateStatus(serialIds, status);
     setSerials(prev => prev.map(s => serialIds.includes(s.id) ? { ...s, status } : s));
-    logAudit('UPDATE_SERIALS_STATUS', `Updated status of ${serialIds.length} serials to ${status}`, serialIds[0], 'serial_numbers');
   };
 
   const handleAddCase = async (caseData: Omit<ServiceCase, 'id' | 'createdAt' | 'timeline'>) => {
     const newCase = await serviceCasesApi.insert(caseData);
     const updatedCases = await serviceCasesApi.getAll();
     setCases(updatedCases);
-    logAudit('CREATE_SERVICE_CASE', `Opened Service Ticket ${newCase.case_number || newCase.id}`, newCase.id, 'service_cases');
   };
 
   const handleAddTimelineNote = async (caseId: string, note: string) => {
     await serviceCasesApi.insertTimelineNote({ case_id: caseId, note });
     const updatedCases = await serviceCasesApi.getAll();
     setCases(updatedCases);
-    logAudit('ADD_CASE_NOTE', `Added note to case ${caseId}`, caseId, 'service_cases');
   };
 
   const handleUpdateCaseStatus = async (caseId: string, status: ServiceCase['status']) => {
     await serviceCasesApi.updateStatus(caseId, status);
     setCases(prev => prev.map(c => c.id === caseId ? { ...c, status } : c));
-    logAudit('UPDATE_CASE_STATUS', `Updated Case ${caseId} to ${status}`, caseId, 'service_cases');
   };
 
   const handleAddReplacement = async (repData: Omit<ReplacementCase, 'id' | 'createdAt'>) => {
     const newRep = await replacementsApi.insert(repData);
     setReplacements(prev => [newRep, ...prev]);
-    logAudit('CREATE_REPLACEMENT', `Submitted Replacement ${newRep.id}`, newRep.id, 'replacement_requests');
   };
 
   const handleUpdateReplacementStatus = async (repId: string, status: ReplacementCase['status'], newSerialId?: string) => {
@@ -304,14 +307,16 @@ function AppContent() {
     ]);
     setReplacements(updatedReplacements);
     setSerials(updatedSerials);
-    logAudit('UPDATE_REPLACEMENT_STATUS', `Updated Replacement ${repId} to ${status}`, repId, 'replacement_requests');
   };
 
   const handleAddBrand = async (brandData: Omit<Brand, 'id'>) => {
+    const nameAr = String(brandData.nameAr || brandData.name_ar || '').trim();
+    const nameEn = String(brandData.nameEn || brandData.name_en || '').trim();
+    if (!nameAr || !nameEn) throw new Error('MASTER_DATA_VALIDATION_ERROR: Arabic and English brand names are required.');
     const newB = await brandsApi.insert({
       id: crypto.randomUUID(),
-      name_ar: brandData.nameAr || brandData.name_ar || 'علامة جديدة',
-      name_en: brandData.nameEn || brandData.name_en || 'New Brand'
+      name_ar: nameAr,
+      name_en: nameEn
     });
     if (newB) setBrands(prev => [newB, ...prev]);
     if (newB?.id) logAudit('CREATE_BRAND', `Added Brand ${brandData.nameAr}`, newB.id, 'brands');
@@ -319,11 +324,15 @@ function AppContent() {
 
   const handleAddModel = async (modelData: Omit<ProductModel, 'id'>) => {
     const modelId = crypto.randomUUID();
+    const brandId = String(modelData.brandId || modelData.brand_id || '').trim();
+    const categoryId = String(modelData.category || modelData.category_id || '').trim();
+    const modelName = String(modelData.name || modelData.name_ar || '').trim();
+    if (!brandId || !categoryId || !modelName) throw new Error('MASTER_DATA_VALIDATION_ERROR: Model name, brand and category are required.');
     const newM = await modelsApi.insert({
       id: modelId,
-      brand_id: modelData.brandId || modelData.brand_id || '',
-      category_id: modelData.category || modelData.category_id || '',
-      name: modelData.name || modelData.name_ar || 'موديل جديد'
+      brand_id: brandId,
+      category_id: categoryId,
+      name: modelName
     });
     if (newM) setModels(prev => [newM, ...prev]);
     if (newM?.id) logAudit('CREATE_MODEL', `Added Model ${modelData.name}`, newM.id, 'models');

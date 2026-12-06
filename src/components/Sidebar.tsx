@@ -95,7 +95,7 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
           <div>
             <h1 className="text-base font-bold text-white tracking-tight leading-none flex items-center gap-1.5">
               <span>{lang === 'ar' ? 'سـلـيـبـي' : 'Sleepee'}</span>
-              <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono rounded">v1.6 RC</span>
+              <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono rounded">v1.7 RC</span>
             </h1>
             <span className="text-[10px] text-slate-400 font-medium leading-none block mt-1.5 truncate max-w-[180px]">
               {lang === 'ar' ? 'الشركة العربية لصناعة مراتب السوست والإسفنج' : 'Arabian Spring & Foam Mattresses Mfg. Company LTD'}

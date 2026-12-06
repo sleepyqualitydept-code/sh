@@ -1,11 +1,11 @@
 Sleepee Manufacturing, Warranty & Customer Service Platform
-Release: 1.7.0-rc.1 — ENGINEERING REVIEW CANDIDATE (NOT PRODUCTION-READY)
-Base: ver0.1(1).zip / prior 1.6.0-rc.2 source
-Stack: React + TypeScript + Vite + Supabase; no Firebase
-SSoT: preserved; do not edit commercial source data without explicit approval.
-Database: all three SQL files remain REVIEW_ONLY; do not execute against Production.
-Supabase live changes: none.
-Known release blocker: package-lock.json is absent. npm install --package-lock-only could not complete because the package registry was unreachable from this environment. Consequently npm ci, production build, and full TypeScript verification are NOT certified.
-Verified: archive integrity; label geometry test PASS (9 valid sizes, 99 generated elements, 5 invalid sizes rejected).
-Not verified: PostgreSQL migration execution, RLS role matrix, RPC integration, app build, live auth, physical Zebra ZD220 printing.
-Before any release decision: generate a genuine package-lock.json using npm in a network-enabled environment; then run npm ci, npm run verify:release, npm run test:labels, npm run typecheck, and npm run build. Test SQL only in an isolated Supabase Sandbox. Do not deploy this candidate.
+Release: 1.7.0-rc.1 — CONSOLIDATED SOURCE CANDIDATE (NOT LIVE-VERIFIED / NOT PRODUCTION-READY)
+Stack: React + TypeScript + Vite + Supabase only; no Firebase.
+Canonical reference: docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md — preserved unchanged.
+Source updates: required canonical sales-channel capture; atomic production-order creation; role-scoped audit and global search; explicit partial batch/order-line allocations; multi-model serial generation from batch allocations; batch-derived partially-completed/completed order status; sale-gated warranty activation; guarded browser writes.
+Database: all SQL stays under supabase/proposed-migrations with REVIEW_ONLY naming. Do not move to supabase/migrations or execute on Production.
+Lockfile: keep the genuine package-lock.json already present in the current v1.7-main folder and GitHub main. This archive omits a duplicate lockfile rather than fabricating one; extract over the current project directory.
+Previous evidence: npm ci, verify:release, test:labels, typecheck, build and GitHub Actions run #6 passed on the preceding commit. These do not certify the current consolidated source changes.
+Not verified after this consolidation: npm ci, verify:release, test:labels, typecheck, build, GitHub CI, PostgreSQL deployment, role-by-role RLS, Auth/Storage/Realtime, consumer-invoice external validation, customer self-activation, replacement approval, or physical Zebra ZD220 output.
+No environment secrets, node_modules, dist, or local package-lock copy are included.
+Decision: single consolidated source archive for GitHub upload and CI review. Not approved for live operation until the database schema, access control, and physical printing are verified.

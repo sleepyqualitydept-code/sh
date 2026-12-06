@@ -222,15 +222,12 @@ export const serialNumbersApi = {
         status,
         batch_number,
         production_order_id,
-        production_orders (
+        production_orders (id, order_number, status),
+        production_batch_lines (
           id,
-          order_number,
-          status,
-          production_order_lines (
-            id,
-            model_id,
-            quantity
-          )
+          production_order_line_id,
+          quantity,
+          production_order_lines (id, model_id, quantity)
         )
       `)
       .eq('id', cleanBatchId)
@@ -254,41 +251,25 @@ export const serialNumbersApi = {
       throw new Error('Serialization failed: No linked production order found for this batch.');
     }
 
-    // Validate Production Order status accepts both 'approved' and 'in_production'
-    const validOrderStatuses = ['approved', 'in_production'];
+    // A batch is created only after approval; subsequent partial batches may serialize while the order is partially completed.
+    const validOrderStatuses = ['in_production', 'partially_completed'];
     const isOrderValid = validOrderStatuses.includes(prodOrder.status);
 
     if (!isOrderValid) {
-      throw new Error(`ORDER_NOT_READY_FOR_SERIALIZATION: Production Order ${prodOrder.order_number || prodOrder.id} status is '${prodOrder.status}'. Order must be approved or in_production before serializing.`);
+      throw new Error(`ORDER_NOT_READY_FOR_SERIALIZATION: Production Order ${prodOrder.order_number || prodOrder.id} status is '${prodOrder.status}'. Order must be in production or partially completed before serializing.`);
     }
 
-    const lines: any[] = prodOrder?.production_order_lines || [];
-    if (lines.length === 0) {
-      throw new Error('BATCH_MODEL_MISSING: No production order lines found for this batch.');
+    const batchLines: any[] = batchData.production_batch_lines || [];
+    if (batchLines.length === 0) {
+      throw new Error('BATCH_ALLOCATION_MISSING: This batch has no immutable order-line quantity allocations.');
     }
-
-    // Validate that every line has model_id
-    const hasMissingModel = lines.some((line: any) => !line.model_id);
-    if (hasMissingModel) {
-      throw new Error('BATCH_MODEL_MISSING: One or more production order lines are missing model_id.');
-    }
-
-    // Calculate actualQty = SUM(production_order_lines.quantity)
-    const actualQty = lines.reduce((sum: number, line: any) => sum + (Number(line.quantity) || 0), 0);
-    if (actualQty <= 0) {
-      throw new Error('BATCH_QUANTITY_INVALID: Production quantity must be greater than zero.');
-    }
-
-    // Resolve Model strictly from production_order_lines
-    const modelIds = Array.from(new Set(lines.map((l: any) => l.model_id).filter(Boolean)));
-
-    if (modelIds.length === 0) {
-      throw new Error('BATCH_MODEL_MISSING: No model_id found on the production order lines for this batch.');
-    }
-
-    if (modelIds.length > 1) {
-      throw new Error('BATCH_MODEL_AMBIGUOUS: Batch contains production order lines with multiple different models.');
-    }
+    const hasMissingModel = batchLines.some((line: any) => {
+      const orderLine = Array.isArray(line.production_order_lines) ? line.production_order_lines[0] : line.production_order_lines;
+      return !orderLine?.model_id;
+    });
+    if (hasMissingModel) throw new Error('BATCH_MODEL_MISSING: One or more allocated order lines do not have a model ID.');
+    const actualQty = batchLines.reduce((sum: number, line: any) => sum + (Number(line.quantity) || 0), 0);
+    if (!Number.isInteger(actualQty) || actualQty <= 0) throw new Error('BATCH_QUANTITY_INVALID: Allocated production quantity must be a positive integer.');
 
     // Execute authoritative generate_serials RPC with p_batch_id and p_qty
     const { data, error } = await getClient().rpc('generate_serials', {

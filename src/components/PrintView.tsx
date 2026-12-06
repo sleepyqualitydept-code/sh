@@ -52,7 +52,7 @@ interface PrintViewProps {
   currentRole?: string;
   onUpdateBatchStatus: (batchId: string, status: ProductionBatch['status']) => Promise<void>;
   onUpdateSerialsStatus: (serialIds: string[], status: Serial['status']) => Promise<void>;
-  onLogAudit: (action: string, details: string) => void;
+  onLogAudit: (action: string, details: string, recordId?: string, tableName?: string) => void;
 }
 
 export default function PrintView({
@@ -178,7 +178,7 @@ export default function PrintView({
         copies
       });
 
-      onLogAudit('PRINT_REQUESTED', `Created Print Job ${newJob.job_number} for batch ${selectedBatchObj?.batch_number || selectedBatchId} (Status: PENDING)`);
+      onLogAudit('PRINT_REQUESTED', `Created Print Job ${newJob.job_number} for batch ${selectedBatchObj?.batch_number || selectedBatchId} (Status: PENDING)`, newJob.id, 'print_jobs');
 
       setSuccessMsg(lang === 'ar' 
         ? `تم إنشاء أمر الطباعة بنجاح برقم (${newJob.job_number}) وإدراجه في صف الانتظار بحالة [معلق - PENDING]!` 
@@ -218,14 +218,14 @@ export default function PrintView({
 
       if (result.isOffline) {
         // This release candidate refuses simulated success. Missing SDK/renderer is not described as a real printer-offline test.
-        onLogAudit('PRINT_BLOCKED_NOT_VERIFIED', `Print job ${job.job_number} was not executed: ${result.error || 'hardware integration not verified'}`);
+        onLogAudit('PRINT_BLOCKED_NOT_VERIFIED', `Print job ${job.job_number} was not executed: ${result.error || 'hardware integration not verified'}`, job.id, 'print_jobs');
         setErrorMsg(lang === 'ar'
           ? `لم يتم تنفيذ الطباعة ولم تتغير حالة الأمر: ${result.error || 'تكامل الطابعة غير متحقق'}`
           : `Printing was not executed and the job state was not changed: ${result.error || 'Printer integration not verified'}`
         );
       } else if (!result.success) {
         // Actual failure during PROCESSING state:
-        onLogAudit('PRINT_FAILED', `Failed printing job ${job.job_number}: ${result.error}`);
+        onLogAudit('PRINT_FAILED', `Failed printing job ${job.job_number}: ${result.error}`, job.id, 'print_jobs');
         setErrorMsg(lang === 'ar'
           ? `فشلت عملية الطباعة أثناء التنفيذ: ${result.error}`
           : `Print execution failed during processing: ${result.error}`
@@ -235,8 +235,7 @@ export default function PrintView({
         if (job.batch_id) {
           await onUpdateBatchStatus(job.batch_id, 'printed');
         }
-        onLogAudit('PRINT_COMPLETED', `Completed print job ${job.job_number} (${result.printedCount} labels printed)`);
-        setSuccessMsg(lang === 'ar'
+          setSuccessMsg(lang === 'ar'
           ? `اكتملت عملية الطباعة بنجاح! تم إصدار ${result.printedCount} ملصق حراري عبر Zebra ZD220.`
           : `Print execution completed! ${result.printedCount} labels printed on Zebra ZD220.`
         );
@@ -256,7 +255,6 @@ export default function PrintView({
   const handlePauseJob = async (jobId: string) => {
     try {
       await printJobsApi.pauseJob(jobId);
-      onLogAudit('PRINT_PAUSED', `Paused print job ${jobId}`);
       await loadData();
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to pause job.');
@@ -267,7 +265,6 @@ export default function PrintView({
   const handleResumeJob = async (jobId: string) => {
     try {
       await printJobsApi.resumeJob(jobId);
-      onLogAudit('PRINT_RESUMED', `Resumed print job ${jobId}`);
       await loadData();
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to resume job.');
@@ -278,7 +275,6 @@ export default function PrintView({
   const handleCancelJob = async (jobId: string) => {
     try {
       await printJobsApi.cancelJob(jobId);
-      onLogAudit('PRINT_CANCELLED', `Cancelled print job ${jobId}`);
       setSuccessMsg(lang === 'ar' ? 'تم إلغاء أمر الطباعة بنجاح.' : 'Print job cancelled.');
       await loadData();
     } catch (err: any) {
@@ -312,7 +308,7 @@ export default function PrintView({
         reason: reprintReason.trim()
       });
 
-      onLogAudit('REPRINT_REQUESTED', `Queued reprint job ${reprintJob.job_number} for serial ${selectedReprintSerial?.serial_number || reprintSerialId}. Reason: ${reprintReason}`);
+      onLogAudit('REPRINT_REQUESTED', `Queued reprint job ${reprintJob.job_number} for serial ${selectedReprintSerial?.serial_number || reprintSerialId}. Reason: ${reprintReason}`, reprintJob.id, 'print_jobs');
 
       setSuccessMsg(lang === 'ar'
         ? `تم إنشاء أمر إعادة الطباعة (${reprintJob.job_number}) ووضعه في الانتظار. لم تُسجّل الطباعة كمنفذة؛ ستُسجّل بعد نجاح التنفيذ الفعلي.`

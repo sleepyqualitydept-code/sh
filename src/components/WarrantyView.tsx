@@ -59,7 +59,7 @@ interface WarrantyViewProps {
   policies?: any[];
   lang: Language;
   currentRole?: string;
-  onLogAudit: (action: string, details: string) => void;
+  onLogAudit: (action: string, details: string, recordId?: string, tableName?: string) => void;
 }
 
 const EGYPT_GOVERNORATES = [
@@ -212,7 +212,7 @@ export default function WarrantyView({
         });
         onLogAudit(
           'POLICY_UPDATED',
-          `Updated warranty policy ${updated.id} (${updated.level_type}) duration to ${updated.duration_years} years.`
+          `Updated warranty policy ${updated.id} (${updated.level_type}) duration to ${updated.duration_years} years.`, updated.id, 'warranty_policies'
         );
         setSuccessMsg(
           lang === 'ar'
@@ -230,7 +230,7 @@ export default function WarrantyView({
         });
         onLogAudit(
           'POLICY_CREATED',
-          `Created new ${policyLevelType} warranty policy (${created.duration_years} years).`
+          `Created new ${policyLevelType} warranty policy (${created.duration_years} years).`, created.id, 'warranty_policies'
         );
         setSuccessMsg(
           lang === 'ar'
@@ -258,7 +258,7 @@ export default function WarrantyView({
       await warrantyPoliciesApi.update(policy.id, { is_active: !policy.is_active });
       onLogAudit(
         'POLICY_STATUS_TOGGLED',
-        `Toggled policy ${policy.id} active state to ${!policy.is_active}`
+        `Toggled policy ${policy.id} active state to ${!policy.is_active}`, policy.id, 'warranty_policies'
       );
       setSuccessMsg(
         lang === 'ar'
@@ -280,7 +280,7 @@ export default function WarrantyView({
     setSuccessMsg('');
     try {
       await warrantyPoliciesApi.delete(policy.id);
-      onLogAudit('POLICY_DELETED', `Deleted warranty policy ${policy.id}`);
+      onLogAudit('POLICY_DELETED', `Deleted warranty policy ${policy.id}`, policy.id, 'warranty_policies');
       setSuccessMsg(
         lang === 'ar'
           ? 'تم حذف سياسة الضمان من قاعدة البيانات.'

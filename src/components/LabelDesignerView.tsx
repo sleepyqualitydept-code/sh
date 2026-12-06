@@ -93,7 +93,7 @@ interface LabelDesignerViewProps {
   productSizes?: string[];
   productTypes?: any[];
   currentRole?: string;
-  onLogAudit?: (action: string, details: string) => void;
+  onLogAudit?: (action: string, details: string, recordId?: string, tableName?: string) => void;
 }
 
 type ResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
@@ -811,7 +811,7 @@ export default function LabelDesignerView({
         labelHeight
       });
 
-      onLogAudit?.('TEMPLATE_CREATED', `Created label template ${created.name} (${created.label_width}x${created.label_height}mm)`);
+      onLogAudit?.('TEMPLATE_CREATED', `Created label template ${created.name} (${created.label_width}x${created.label_height}mm)`, created.id, 'label_templates');
 
       setSuccessMsg(lang === 'ar' ? `تم إنشاء القالب (${created.name}) بنجاح بحالة مسودة [DRAFT]!` : `Template created successfully in [DRAFT] status!`);
       setIsNewModalOpen(false);
@@ -838,7 +838,7 @@ export default function LabelDesignerView({
         elements: selectedTemplate.template_json.elements
       });
       setSelectedTemplate(updated);
-      onLogAudit?.('TEMPLATE_UPDATED', `Updated layout of template ${updated.name}`);
+      onLogAudit?.('TEMPLATE_UPDATED', `Updated layout of template ${updated.name}`, updated.id, 'label_templates');
       setSuccessMsg(lang === 'ar' ? 'تم حفظ تعديلات تصميم القالب بنجاح في قاعدة البيانات!' : 'Template layout saved to PostgreSQL!');
       await loadTemplates();
     } catch (err: any) {
@@ -858,7 +858,7 @@ export default function LabelDesignerView({
     try {
       const published = await labelTemplatesApi.publish(selectedTemplate.id, currentRole);
       setSelectedTemplate(published);
-      onLogAudit?.('TEMPLATE_PUBLISHED', `Published template ${published.name} (v${published.template_json.version})`);
+      onLogAudit?.('TEMPLATE_PUBLISHED', `Published template ${published.name} (v${published.template_json.version})`, published.id, 'label_templates');
       setSuccessMsg(lang === 'ar' 
         ? `تم نشر وتفعيل القالب (${published.name}) بالإصدار v${published.template_json.version} بنجاح! أصبح متاحاً الآن لمركز الطباعة.`
         : `Template published successfully (v${published.template_json.version})! Now active for Printing Center.`
@@ -877,7 +877,7 @@ export default function LabelDesignerView({
     setActionLoading(true);
     try {
       await labelTemplatesApi.deactivate(templateId);
-      onLogAudit?.('TEMPLATE_DEACTIVATED', `Deactivated template ${templateId}`);
+      onLogAudit?.('TEMPLATE_DEACTIVATED', `Deactivated template ${templateId}`, templateId, 'label_templates');
       setSuccessMsg(lang === 'ar' ? 'تم تعطيل القالب بنجاح وتحويل حالته إلى غير نشط.' : 'Template deactivated successfully.');
       await loadTemplates();
     } catch (err: any) {
@@ -893,7 +893,7 @@ export default function LabelDesignerView({
     setActionLoading(true);
     try {
       const dup = await labelTemplatesApi.duplicate(templateId, currentRole);
-      onLogAudit?.('TEMPLATE_DUPLICATED', `Duplicated template into ${dup.name}`);
+      onLogAudit?.('TEMPLATE_DUPLICATED', `Duplicated template into ${dup.name}`, dup.id, 'label_templates');
       setSuccessMsg(lang === 'ar' ? `تم استنساخ القالب (${dup.name}) بنجاح كمسودة جديدة!` : `Template duplicated as draft!`);
       setSelectedTemplate(dup);
       await loadTemplates();
@@ -911,7 +911,7 @@ export default function LabelDesignerView({
     try {
       const restored = await labelTemplatesApi.restore(selectedTemplate.id, targetVersion, currentRole);
       setSelectedTemplate(restored);
-      onLogAudit?.('TEMPLATE_RESTORED', `Restored template ${restored.name} from version ${targetVersion}`);
+      onLogAudit?.('TEMPLATE_RESTORED', `Restored template ${restored.name} from version ${targetVersion}`, restored.id, 'label_templates');
       setSuccessMsg(lang === 'ar' 
         ? `تم استعادة النسخة (${targetVersion}) بنجاح كإصدار جديد نشط (v${restored.template_json.version})!`
         : `Version ${targetVersion} restored successfully as new active version v${restored.template_json.version}!`

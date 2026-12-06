@@ -1,5 +1,5 @@
 -- ============================================================================
--- SLEEPEE DATABASE FOUNDATION — REVIEW ONLY v1.6.0-rc.2
+-- SLEEPEE DATABASE FOUNDATION — v1.7.0-rc.1 CONSOLIDATED CANDIDATE — REVIEW ONLY
 -- Current location: supabase/proposed-migrations/ (NOT supabase/migrations/)
 -- Status: REVIEW ONLY — DO NOT EXECUTE UNTIL OWNER APPROVAL
 -- Authoritative business reference: Sleepee_Single_Source_Of_Truth_v1.0
@@ -243,6 +243,17 @@ create table public.production_batches (
   status text not null default 'created' check (status in ('created','serialized','printed','completed')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+-- A production order may be released in several partial batches. Each batch records
+-- the exact quantity allocated from each source order line; no quantity is inferred.
+create table public.production_batch_lines (
+  id uuid primary key default gen_random_uuid(),
+  batch_id uuid not null references public.production_batches(id) on delete restrict,
+  production_order_line_id uuid not null references public.production_order_lines(id) on delete restrict,
+  quantity integer not null check (quantity > 0),
+  created_at timestamptz not null default now(),
+  constraint production_batch_lines_unique_order_line unique (batch_id, production_order_line_id)
 );
 
 create table public.serial_numbers (
@@ -540,6 +551,8 @@ create index idx_production_order_lines_order on public.production_order_lines(p
 create index idx_production_order_lines_model on public.production_order_lines(model_id);
 create index idx_production_order_lines_mattress_size on public.production_order_lines(mattress_size_id);
 create index idx_production_batches_order_status on public.production_batches(production_order_id, status);
+create index idx_production_batch_lines_batch on public.production_batch_lines(batch_id);
+create index idx_production_batch_lines_order_line on public.production_batch_lines(production_order_line_id);
 create index idx_serial_numbers_batch on public.serial_numbers(batch_id);
 create index idx_serial_numbers_model_status on public.serial_numbers(model_id, status);
 create index idx_serial_history_serial_event on public.serial_history(serial_id, event_date);
@@ -770,6 +783,7 @@ create trigger trg_mattress_sizes_set_updated_at before update on public.mattres
 create trigger trg_customers_set_updated_at before update on public.customers for each row execute function public.set_updated_at();
 create trigger trg_production_orders_set_updated_at before update on public.production_orders for each row execute function public.set_updated_at();
 create trigger trg_production_batches_set_updated_at before update on public.production_batches for each row execute function public.set_updated_at();
+create trigger trg_production_batch_lines_append_only before update or delete on public.production_batch_lines for each row execute function public.reject_immutable_row_mutation();
 create trigger trg_serial_numbers_set_updated_at before update on public.serial_numbers for each row execute function public.set_updated_at();
 create trigger trg_label_templates_set_updated_at before update on public.label_templates for each row execute function public.set_updated_at();
 create trigger trg_service_cases_set_updated_at before update on public.service_cases for each row execute function public.set_updated_at();
@@ -851,6 +865,7 @@ alter table public.customers enable row level security;
 alter table public.production_orders enable row level security;
 alter table public.production_order_lines enable row level security;
 alter table public.production_batches enable row level security;
+alter table public.production_batch_lines enable row level security;
 alter table public.serial_numbers enable row level security;
 alter table public.serial_history enable row level security;
 alter table public.label_templates enable row level security;
@@ -873,7 +888,7 @@ alter table public.manufacturing_routing_steps enable row level security;
 revoke all privileges on table
   public.profiles, public.user_roles,
   public.categories, public.brands, public.models, public.mattress_sizes, public.product_types,
-  public.customers, public.production_orders, public.production_order_lines, public.production_batches,
+  public.customers, public.production_orders, public.production_order_lines, public.production_batches, public.production_batch_lines,
   public.serial_numbers, public.serial_history,
   public.label_templates, public.print_jobs, public.print_history,
   public.warranty_policies, public.warranty_activations,
@@ -909,7 +924,7 @@ values
 
 commit;
 
--- END OF REVIEW DRAFT v1.6.
+-- END OF REVIEW DRAFT — v1.7.0-rc.1 CONSOLIDATED CANDIDATE.
 -- Includes service_case_id linkage for the customer-service-to-replacement workflow.
 -- Must remain in docs/proposed-migrations until owner approval; do not run automatically.
 -- Do not execute until the review report's blockers/decisions are acknowledged.

@@ -30,7 +30,8 @@
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "@typescript/typescript6": "^6.0.2"
   },
   "description": "Sleepee manufacturing, warranty and customer service platform; React, TypeScript, Vite and Supabase."
 }

@@ -12,7 +12,6 @@ import {
   Clipboard, 
   Check, 
   Play, 
-  Award, 
   X, 
   AlertCircle, 
   Hash, 
@@ -45,10 +44,10 @@ interface ProductionViewProps {
   lang: Language;
   productSizes: string[];
   productTypes: any[];
-  onAddOrder: (lines: any[]) => Promise<void>;
+  onAddOrder: (lines: any[], salesChannel: string) => Promise<any>;
   onUpdateOrderStatus: (id: string, status: any) => Promise<any>;
   onGenerateSerials: (batchId: string) => Promise<any>;
-  onCreateBatch: (orderId: string) => Promise<any>;
+  onCreateBatch: (orderId: string, allocations?: Array<{ production_order_line_id: string; quantity: number }>) => Promise<any>;
 }
 
 interface DraftGridRow {
@@ -89,6 +88,7 @@ export default function ProductionView({
   // Excel planning grid state
   const [gridRows, setGridRows] = useState<DraftGridRow[]>([]);
   const [bulkText, setBulkText] = useState('');
+  const [salesChannel, setSalesChannel] = useState('');
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -97,6 +97,9 @@ export default function ProductionView({
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   // Selected Batch for Details View
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
+  const [batchDraftOrderId, setBatchDraftOrderId] = useState<string | null>(null);
+  const [batchDraftQuantities, setBatchDraftQuantities] = useState<Record<string, string>>({});
+  const [batchSubmitting, setBatchSubmitting] = useState(false);
 
   // Edit Mode for Draft/Planned Orders
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
@@ -120,6 +123,7 @@ export default function ProductionView({
   useEffect(() => {
     if (gridRows.length === 0 && categories.length > 0 && brands.length > 0 && models.length > 0 && defaultTypes.length > 0 && defaultSizes.length > 0) {
       setGridRows([{ typeCode: '', categoryId: '', brandId: '', modelId: '', size: '', quantity: 0, notes: '' }]);
+      setSalesChannel('');
     }
   }, [categories, brands, models, productSizes, productTypes]);
 
@@ -213,6 +217,12 @@ export default function ProductionView({
     setErrorMsg('');
     setSuccessMsg('');
     
+    // Sales channel is a required order-level business attribute from the canonical reference.
+    if (!salesChannel) {
+      setErrorMsg(lang === 'ar' ? 'اختر قناة البيع قبل إنشاء أمر الإنتاج.' : 'Select the sales channel before creating the production order.');
+      return;
+    }
+
     // Validations
     for (let i = 0; i < gridRows.length; i++) {
       const row = gridRows[i];
@@ -260,11 +270,12 @@ export default function ProductionView({
         };
       });
 
-      await onAddOrder(linesToInsert);
+      await onAddOrder(linesToInsert, salesChannel);
       setSuccessMsg(lang === 'ar' ? 'تم إنشاء أمر الإنتاج كمسودة بنجاح!' : 'Successfully created production order as a draft!');
       
       // Reset grid
       setGridRows([{ typeCode: '', categoryId: '', brandId: '', modelId: '', size: '', quantity: 0, notes: '' }]);
+      setSalesChannel('');
     } catch (err: any) {
       setErrorMsg(err.message || 'Error creating production order.');
     }
@@ -332,16 +343,56 @@ export default function ProductionView({
     }
   };
 
-  // Convert approved order to production batch
-  const handleConvertToBatch = async (orderId: string) => {
+  // Prepare a batch allocation. A production order may be released across multiple batches.
+  const openBatchAllocation = (order: any) => {
+    const lines = order.production_order_lines || [];
+    const next: Record<string, string> = {};
+    for (const line of lines) {
+      const alreadyAllocated = batches
+        .filter((batch: any) => batch.production_order_id === order.id)
+        .flatMap((batch: any) => batch.production_batch_lines || [])
+        .filter((allocation: any) => allocation.production_order_line_id === line.id)
+        .reduce((sum: number, allocation: any) => sum + Number(allocation.quantity || 0), 0);
+      const remaining = Math.max(0, Number(line.quantity || 0) - alreadyAllocated);
+      next[line.id] = remaining > 0 ? '' : '0';
+    }
+    setBatchDraftQuantities(next);
+    setBatchDraftOrderId(order.id);
     setErrorMsg('');
     setSuccessMsg('');
+  };
+
+  const orderHasRemainingBatchQuantity = (order: any) => (order.production_order_lines || []).some((line: any) => {
+    const allocated = batches
+      .filter((batch: any) => batch.production_order_id === order.id)
+      .flatMap((batch: any) => batch.production_batch_lines || [])
+      .filter((allocation: any) => allocation.production_order_line_id === line.id)
+      .reduce((sum: number, allocation: any) => sum + Number(allocation.quantity || 0), 0);
+    return Number(line.quantity || 0) - allocated > 0;
+  });
+
+  const submitBatchAllocation = async () => {
+    if (!batchDraftOrderId || batchSubmitting) return;
+    const allocations = Object.entries(batchDraftQuantities)
+      .map(([production_order_line_id, raw]) => ({ production_order_line_id, quantity: Number(raw) }))
+      .filter((item) => Number.isInteger(item.quantity) && item.quantity > 0);
+    if (allocations.length === 0) {
+      setErrorMsg(lang === 'ar' ? 'أدخل كمية صحيحة لسطر إنتاج واحد على الأقل.' : 'Enter a positive quantity for at least one production line.');
+      return;
+    }
+    setBatchSubmitting(true);
+    setErrorMsg('');
     try {
-      await onCreateBatch(orderId);
-      await onUpdateOrderStatus(orderId, 'in_production');
-      setSuccessMsg(lang === 'ar' ? 'تم إنشاء دفعة الإنتاج بنجاح وتحويل حالة الأمر قيد التشغيل!' : 'Production batch created successfully! Order is now in production.');
+      const created = await onCreateBatch(batchDraftOrderId, allocations);
+      setBatchDraftOrderId(null);
+      setBatchDraftQuantities({});
+      setSuccessMsg(lang === 'ar'
+        ? `تم إنشاء الدفعة ${created?.batch_number || ''} بالكميات المحددة. حالة أمر الإنتاج تُحدّث تلقائيًا.`
+        : `Batch ${created?.batch_number || ''} created with the selected quantities. Order status was updated automatically.`);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error converting order to batch.');
+      setErrorMsg(err?.message || (lang === 'ar' ? 'تعذر إنشاء الدفعة.' : 'Could not create the production batch.'));
+    } finally {
+      setBatchSubmitting(false);
     }
   };
 
@@ -389,7 +440,7 @@ export default function ProductionView({
 
   // KPI calculations for Production Monitoring
   const openOrdersCount = orders.filter(o => ['draft', 'planned', 'approved'].includes(o.status)).length;
-  const inProductionOrdersCount = orders.filter(o => o.status === 'in_production').length;
+  const inProductionOrdersCount = orders.filter(o => ['in_production', 'partially_completed'].includes(o.status)).length;
   const completedOrdersCount = orders.filter(o => o.status === 'completed').length;
   const cancelledOrdersCount = orders.filter(o => o.status === 'cancelled').length;
 
@@ -485,6 +536,14 @@ export default function ProductionView({
                 <span>{lang === 'ar' ? 'استيراد بيانات تخطيط / لصق مجمع' : 'Bulk Paste'}</span>
               </button>
             </div>
+          </div>
+
+          <div className="max-w-sm">
+            <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{lang === 'ar' ? 'قناة البيع *' : 'Sales Channel *'}</label>
+            <select value={salesChannel} onChange={(e) => setSalesChannel(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500">
+              <option value="">{lang === 'ar' ? 'اختر قناة البيع' : 'Select sales channel'}</option>
+              {['Factory','Branch','Dealer','Distributor','Showroom'].map((channel) => <option key={channel} value={channel}>{lang === 'ar' ? ({Factory:'المصنع',Branch:'الفروع',Dealer:'التجار',Distributor:'الموزعون',Showroom:'المعارض'} as Record<string,string>)[channel] : channel}</option>)}
+            </select>
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-inner">
@@ -655,13 +714,13 @@ export default function ProductionView({
               <span>{lang === 'ar' ? 'إضافة سطر تخطيط' : 'Add Planning Row'}</span>
             </button>
 
-            <button
+            {isManagerOrAdmin && <button
               onClick={submitGridPlan}
               className="px-6 py-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/15 transition-all"
             >
               <Check className="w-4 h-4" />
               <span>{lang === 'ar' ? 'إنشاء أمر إنتاج (مسودة)' : 'Create Production Order'}</span>
-            </button>
+            </button>}
           </div>
         </div>
       )}
@@ -736,8 +795,6 @@ export default function ProductionView({
                   {orders.map((ord) => {
                     const linesCount = ord.production_order_lines?.length || 0;
                     const totalQty = ord.production_order_lines?.reduce((sum: number, l: any) => sum + l.quantity, 0) || 0;
-                    const isSerialized = batches.some(b => b.production_order_id === ord.id && b.status === 'serialized');
-                    const hasBatch = batches.some(b => b.production_order_id === ord.id);
 
                     return (
                       <tr key={ord.id} className="hover:bg-slate-50/30 transition-colors">
@@ -753,7 +810,7 @@ export default function ProductionView({
                           <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg ${
                             ord.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
                             ord.status === 'cancelled' ? 'bg-slate-100 text-slate-400' :
-                            ord.status === 'in_production' ? 'bg-blue-50 text-blue-700 animate-pulse border border-blue-100' :
+                            ['in_production', 'partially_completed'].includes(ord.status) ? 'bg-blue-50 text-blue-700 animate-pulse border border-blue-100' :
                             ord.status === 'approved' ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' : 
                             ord.status === 'planned' ? 'bg-amber-50 text-amber-700 border border-amber-100' :
                             'bg-slate-100 text-slate-600 border border-slate-200'
@@ -799,25 +856,21 @@ export default function ProductionView({
                           )}
 
                           {/* Approved -> Create Batch ("إنشاء دفعة إنتاج") */}
-                          {ord.status === 'approved' && isOperatorOrAbove && !hasBatch && (
+                          {['approved','in_production','partially_completed'].includes(ord.status) && isOperatorOrAbove && orderHasRemainingBatchQuantity(ord) && (
                             <button
-                              onClick={() => handleConvertToBatch(ord.id)}
+                              onClick={() => openBatchAllocation(ord)}
                               className="px-3 py-1.5 text-[11px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1"
                             >
                               <Play className="w-3.5 h-3.5" />
-                              <span>{lang === 'ar' ? 'إنشاء دفعة إنتاج' : 'Create Batch'}</span>
+                              <span>{lang === 'ar' ? 'إنشاء دفعة / إنتاج جزئي' : 'Create Batch / Partial Run'}</span>
                             </button>
                           )}
 
                           {/* In Production -> Completion */}
-                          {ord.status === 'in_production' && isOperatorOrAbove && isSerialized && (
-                            <button
-                              onClick={() => onUpdateOrderStatus(ord.id, 'completed')}
-                              className="px-2.5 py-1.5 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1"
-                            >
-                              <Award className="w-3.5 h-3.5" />
-                              <span>{lang === 'ar' ? 'إكمال نهائي' : 'Complete'}</span>
-                            </button>
+                          {['in_production','partially_completed'].includes(ord.status) && isOperatorOrAbove && (
+                            <span className="px-2.5 py-1.5 text-[10px] font-semibold text-slate-500 bg-slate-50 border rounded-lg">
+                              {lang === 'ar' ? 'يُحتسب الإنجاز من الدفعات المكتملة' : 'Completion is derived from completed batches'}
+                            </span>
                           )}
 
                           {/* Cancel Order */}
@@ -1467,6 +1520,73 @@ export default function ProductionView({
           })()}
         </div>
       )}
+      {batchDraftOrderId && (() => {
+        const order = orders.find((item) => item.id === batchDraftOrderId);
+        if (!order) return null;
+        const orderLines = order.production_order_lines || [];
+        const allocationRows = orderLines.map((line: any) => {
+          const allocated = batches
+            .filter((batch: any) => batch.production_order_id === order.id)
+            .flatMap((batch: any) => batch.production_batch_lines || [])
+            .filter((allocation: any) => allocation.production_order_line_id === line.id)
+            .reduce((sum: number, allocation: any) => sum + Number(allocation.quantity || 0), 0);
+          const remaining = Math.max(0, Number(line.quantity || 0) - allocated);
+          return { line, allocated, remaining };
+        });
+        return (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl space-y-4">
+              <div className="flex items-start justify-between gap-3 border-b pb-3">
+                <div>
+                  <h3 className="text-base font-black text-slate-900">{lang === 'ar' ? 'توزيع كميات الدفعة' : 'Allocate Batch Quantities'}</h3>
+                  <p className="mt-1 text-xs text-slate-500">{order.order_number} · {lang === 'ar' ? 'اكتب كمية كل سطر. يمكن إنشاء أكثر من دفعة للأمر نفسه.' : 'Enter the quantity per line. One order may be released across multiple batches.'}</p>
+                </div>
+                <button onClick={() => setBatchDraftOrderId(null)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+              </div>
+              <div className="overflow-x-auto rounded-2xl border">
+                <table className="w-full min-w-[720px] text-right text-xs">
+                  <thead className="bg-slate-50 text-slate-500"><tr>
+                    <th className="p-3">{lang === 'ar' ? 'الموديل' : 'Model'}</th>
+                    <th className="p-3">{lang === 'ar' ? 'المقاس (سم)' : 'Size (cm)'}</th>
+                    <th className="p-3">{lang === 'ar' ? 'كمية الأمر' : 'Ordered'}</th>
+                    <th className="p-3">{lang === 'ar' ? 'موزع سابقًا' : 'Allocated'}</th>
+                    <th className="p-3">{lang === 'ar' ? 'المتبقي' : 'Remaining'}</th>
+                    <th className="p-3">{lang === 'ar' ? 'كمية هذه الدفعة' : 'This Batch'}</th>
+                  </tr></thead>
+                  <tbody className="divide-y">
+                    {allocationRows.map(({ line, allocated, remaining }: any) => (
+                      <tr key={line.id}>
+                        <td className="p-3 font-bold text-slate-800">{line.models?.name_ar || line.models?.name_en || '—'}</td>
+                        <td className="p-3 font-mono">{line.width_cm} × {line.length_cm} × {line.height_cm}</td>
+                        <td className="p-3">{line.quantity}</td>
+                        <td className="p-3">{allocated}</td>
+                        <td className="p-3 font-bold text-emerald-700">{remaining}</td>
+                        <td className="p-3">
+                          <input
+                            type="number" min="0" max={remaining} step="1"
+                            disabled={remaining <= 0 || batchSubmitting}
+                            value={batchDraftQuantities[line.id] ?? ''}
+                            onChange={(event) => setBatchDraftQuantities((current) => ({ ...current, [line.id]: event.target.value }))}
+                            className="w-28 rounded-lg border border-slate-300 px-3 py-2 text-center font-mono disabled:bg-slate-100"
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t pt-3">
+                <p className="text-[11px] leading-5 text-slate-500">{lang === 'ar' ? 'لا يمكن تجاوز كمية أي سطر. يُسجل التوزيع داخل قاعدة البيانات مع الدفعة في معاملة واحدة.' : 'The database prevents allocating more than the remaining quantity and saves allocations atomically with the batch.'}</p>
+                <div className="flex shrink-0 gap-2">
+                  <button onClick={() => setBatchDraftOrderId(null)} disabled={batchSubmitting} className="rounded-xl border px-4 py-2.5 text-xs font-bold text-slate-600">{lang === 'ar' ? 'إلغاء' : 'Cancel'}</button>
+                  <button onClick={() => void submitBatchAllocation()} disabled={batchSubmitting || allocationRows.every((row: any) => Number(batchDraftQuantities[row.line.id] || 0) <= 0)} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-black text-white disabled:opacity-50">{batchSubmitting ? (lang === 'ar' ? 'جارٍ الإنشاء...' : 'Creating...') : (lang === 'ar' ? 'إنشاء الدفعة' : 'Create Batch')}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
     </div>
   );
 }
