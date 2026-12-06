@@ -40,6 +40,7 @@ export interface ProductModel {
   category_id?: string;
   name_ar?: string;
   name_en?: string;
+  nameEn?: string;
   is_active?: boolean;
   created_at?: string;
   updated_at?: string;
@@ -111,6 +112,7 @@ export interface ProductionOrder {
   clientName?: string;
   referenceId?: string;
   specs?: string;
+  production_order_lines?: ProductionOrderLine[];
 }
 
 export interface ProductionOrderLine {

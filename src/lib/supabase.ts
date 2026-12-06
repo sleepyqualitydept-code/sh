@@ -15,10 +15,11 @@ export const isSupabaseConfigured =
   supabaseUrl !== 'MY_VITE_SUPABASE_URL' && 
   !supabaseUrl.includes('your-supabase-project') &&
   supabaseAnonKey !== 'MY_VITE_SUPABASE_ANON_KEY' &&
-  !supabaseAnonKey.includes('your-supabase-anon-key');
+  !supabaseAnonKey.includes('your-supabase-anon-key') &&
+  (supabaseUrl.startsWith('https://') || supabaseUrl.startsWith('http://'));
 
 if (!isSupabaseConfigured) {
-  console.error('CRITICAL CONFIGURATION ERROR: Supabase is unconfigured. VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be provided in the secrets panel.');
+  console.warn('Configuration Notice: Supabase is unconfigured. VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be provided in the secrets panel to enable database features.');
 }
 
 // Strictly do not create a client when configuration is missing (returns null)

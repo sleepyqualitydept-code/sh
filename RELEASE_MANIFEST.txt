@@ -1,11 +1,11 @@
 Sleepee Manufacturing, Warranty & Customer Service Platform
-Release: 1.6.0-rc.2 — FINAL CONSOLIDATED SOURCE HANDOFF (not production-certified)
+Release: 1.7.0-rc.1 — ENGINEERING REVIEW CANDIDATE (NOT PRODUCTION-READY)
+Base: ver0.1(1).zip / prior 1.6.0-rc.2 source
 Stack: React + TypeScript + Vite + Supabase; no Firebase
-SSoT: preserved unmodified; SHA-256 recorded in docs/quality/RELEASE_INTEGRITY.txt
-Duplicate root audit snapshots: removed; one phase matrix and one quality report remain authoritative
-SQL execution: none; proposed migrations remain review-only
-Supabase live changes: none
-npm ci: not completed in current network environment; build/typecheck unproven
-Static release checks: PASS; TypeScript/TSX syntax transpile: PASS (53 files)
-Physical Zebra ZD220 test: not performed; print success remains fail-closed
-See README_START_HERE_AR.md, docs/quality/VERIFICATION_RESULTS_AR.md and docs/phases/PHASE_DELIVERY_MATRIX_AR.md
+SSoT: preserved; do not edit commercial source data without explicit approval.
+Database: all three SQL files remain REVIEW_ONLY; do not execute against Production.
+Supabase live changes: none.
+Known release blocker: package-lock.json is absent. npm install --package-lock-only could not complete because the package registry was unreachable from this environment. Consequently npm ci, production build, and full TypeScript verification are NOT certified.
+Verified: archive integrity; label geometry test PASS (9 valid sizes, 99 generated elements, 5 invalid sizes rejected).
+Not verified: PostgreSQL migration execution, RLS role matrix, RPC integration, app build, live auth, physical Zebra ZD220 printing.
+Before deployment: run npm install in a network-enabled environment, commit generated package-lock.json, then npm ci, npm run lint, npm run build, npm run verify:release, and sandbox-only SQL tests.
