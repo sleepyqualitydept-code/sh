@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const ts = require('typescript');
+const ts = require('@typescript/typescript6');
 const Module = require('node:module');
 const sourcePath = path.join(root, 'src/api/labelTemplatesApi.ts');
 const source = fs.readFileSync(sourcePath, 'utf8');
