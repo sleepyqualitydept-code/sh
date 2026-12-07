@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ClipboardList, Factory, Layers, Plus, RefreshCw, Save, Settings2 } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Factory, Layers, Plus, RefreshCw, Save, Settings2, Pencil, Trash2, X } from 'lucide-react';
 import { Language } from '../utils/translations.ts';
 import { manufacturingEngineeringApi } from '../api/manufacturingEngineeringApi.ts';
 
@@ -42,9 +42,11 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
   const [bomVersions, setBomVersions] = useState<any[]>([]);
   const [selectedBomId, setSelectedBomId] = useState('');
   const [bomComponents, setBomComponents] = useState<any[]>([]);
+  const [editingBomComponentId, setEditingBomComponentId] = useState<string | null>(null);
   const [routingVersions, setRoutingVersions] = useState<any[]>([]);
   const [selectedRoutingId, setSelectedRoutingId] = useState('');
   const [routingSteps, setRoutingSteps] = useState<any[]>([]);
+  const [editingRoutingStepId, setEditingRoutingStepId] = useState<string | null>(null);
 
   const selectedModel = useMemo(() => models.find((m) => m.id === modelId), [models, modelId]);
   const selectedBrand = useMemo(() => brands.find((b) => b.id === (selectedModel?.brand_id || selectedModel?.brandId)), [brands, selectedModel]);
@@ -61,7 +63,7 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
   const [sourceTimeScope, setSourceTimeScope] = useState(ar ? 'إجمالي أزمنة الأقسام الفعلية كما في المصدر' : 'Aggregate source time across actual factory departments');
   const [routingSource, setRoutingSource] = useState('');
   const [routingNotes, setRoutingNotes] = useState('');
-  const [step, setStep] = useState<any>({ department_code: 'wire_chassis', operation_name_ar: '', operation_name_en: '', machine_or_line: '', estimated_minutes: '', measured_minutes: '', repeat_group: '', is_optional: false, source_reference: '', notes: '' });
+  const [step, setStep] = useState<any>({ step_sequence: '1', department_code: 'wire_chassis', operation_name_ar: '', operation_name_en: '', machine_or_line: '', estimated_minutes: '', measured_minutes: '', repeat_group: '', is_optional: false, source_reference: '', notes: '' });
 
   const loadForModel = useCallback(async (id: string) => {
     if (!id) return;
@@ -109,6 +111,65 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
     finally { setBusy(false); }
   };
 
+  const resetBomComponentForm = (items: any[] = bomComponents) => {
+    setEditingBomComponentId(null);
+    setComponent({ sequence_no: String(Math.max(0, ...items.map((item) => Number(item.sequence_no) || 0)) + 1), component_type: '', component_code: '', component_name_ar: '', component_name_en: '', quantity: '', unit_of_measure: '', length_cm: '', width_cm: '', height_cm: '', face_scope: '', attachment_method: '', is_required: true, source_reference: '', source_description: '', notes: '' });
+  };
+
+  const beginEditBomComponent = (item: any) => {
+    setEditingBomComponentId(item.id);
+    setComponent({
+      sequence_no: String(item.sequence_no ?? 1), component_type: item.component_type || '', component_code: item.component_code || '',
+      component_name_ar: item.component_name_ar || '', component_name_en: item.component_name_en || '',
+      quantity: String(item.quantity ?? ''), unit_of_measure: item.unit_of_measure || '',
+      length_cm: item.length_cm == null ? '' : String(item.length_cm),
+      width_cm: item.width_cm == null ? '' : String(item.width_cm),
+      height_cm: item.height_cm == null ? '' : String(item.height_cm),
+      face_scope: item.face_scope || '', attachment_method: item.attachment_method || '', is_required: item.is_required !== false,
+      source_reference: item.source_reference || '', source_description: item.source_description || '', notes: item.notes || ''
+    });
+    setError(''); setSuccess('');
+  };
+
+  const deleteBomComponent = (item: any) => runAction(async () => {
+    if (!window.confirm(ar ? `حذف المكوّن «${item.component_name_ar}» من مسودة BOM؟` : `Delete BOM component "${item.component_name_ar}" from this draft?`)) return;
+    await manufacturingEngineeringApi.deleteBomComponent(item.id);
+    onLogAudit?.('DELETE_BOM_COMPONENT', `Deleted BOM component ${item.component_code || item.component_name_ar}`, item.id, 'product_bom_components');
+    const refreshed = await manufacturingEngineeringApi.getBomComponents(selectedBomId);
+    setBomComponents(refreshed);
+    if (editingBomComponentId === item.id) resetBomComponentForm(refreshed);
+    setSuccess(ar ? 'تم حذف المكوّن من المسودة.' : 'Component deleted from the draft.');
+  });
+
+  const beginEditRoutingStep = (item: any) => {
+    setEditingRoutingStepId(item.id);
+    setStep({
+      step_sequence: String(item.step_sequence ?? 1), department_code: item.department_code || 'wire_chassis',
+      operation_name_ar: item.operation_name_ar || '', operation_name_en: item.operation_name_en || '',
+      machine_or_line: item.machine_or_line || '', estimated_minutes: item.estimated_minutes == null ? '' : String(item.estimated_minutes),
+      measured_minutes: item.measured_minutes == null ? '' : String(item.measured_minutes), repeat_group: item.repeat_group || '',
+      is_optional: Boolean(item.is_optional), source_reference: item.source_reference || '', notes: item.notes || ''
+    });
+    setError(''); setSuccess('');
+  };
+
+  const resetRoutingStepForm = (items: any[] = routingSteps) => {
+    setEditingRoutingStepId(null);
+    const nextSequence = Math.max(0, ...items.map((item) => Number(item.step_sequence) || 0)) + 1;
+    setStep({ step_sequence: String(nextSequence), department_code: 'wire_chassis', operation_name_ar: '', operation_name_en: '', machine_or_line: '', estimated_minutes: '', measured_minutes: '', repeat_group: '', is_optional: false, source_reference: '', notes: '' });
+  };
+
+  const deleteRoutingStep = (item: any) => runAction(async () => {
+    if (!window.confirm(ar ? `حذف العملية «${item.operation_name_ar}» من مسودة Routing؟` : `Delete routing operation "${item.operation_name_ar}" from this draft?`)) return;
+    await manufacturingEngineeringApi.deleteRoutingStep(item.id);
+    onLogAudit?.('DELETE_ROUTING_STEP', `Deleted routing operation ${item.operation_name_ar}`, item.id, 'manufacturing_routing_steps');
+    const wasEditingDeletedStep = editingRoutingStepId === item.id;
+    const refreshed = await manufacturingEngineeringApi.getRoutingSteps(selectedRoutingId);
+    setRoutingSteps(refreshed);
+    if (wasEditingDeletedStep) resetRoutingStepForm(refreshed);
+    setSuccess(ar ? 'تم حذف العملية من المسودة.' : 'Operation deleted from the draft.');
+  });
+
   const saveSpec = () => runAction(async () => {
     if (!modelId) throw new Error(ar ? 'اختر الموديل أولًا.' : 'Select a model first.');
     const saved = await manufacturingEngineeringApi.saveModelSpec({
@@ -144,8 +205,8 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
       const raw = String(component[field] ?? '').trim();
       if (raw && !(Number(raw) > 0)) throw new Error(ar ? `${label} يجب أن يكون أكبر من صفر أو يترك فارغًا.` : `${label} must be greater than zero or left blank.`);
     }
-    const created = await manufacturingEngineeringApi.addBomComponent({
-      bom_version_id: selectedBomId, sequence_no: Math.max(1, Number(component.sequence_no) || bomComponents.length + 1),
+    const payload = {
+      sequence_no: Math.max(1, Number(component.sequence_no) || bomComponents.length + 1),
       component_type: component.component_type.trim() || null, component_code: component.component_code.trim() || null,
       component_name_ar: component.component_name_ar.trim(), component_name_en: component.component_name_en.trim() || null,
       quantity: Number(component.quantity), unit_of_measure: component.unit_of_measure.trim(),
@@ -153,11 +214,19 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
       face_scope: component.face_scope.trim() || null, attachment_method: component.attachment_method.trim() || null,
       is_required: Boolean(component.is_required), source_reference: component.source_reference.trim() || null,
       source_description: component.source_description.trim() || null, notes: component.notes.trim() || null
-    });
-    onLogAudit?.('ADD_BOM_COMPONENT', `Added BOM component ${created.component_code || created.component_name_ar}`, created.id, 'product_bom_components');
-    setComponent((prev: any) => ({ ...prev, component_type: '', component_code: '', component_name_ar: '', component_name_en: '', quantity: '', unit_of_measure: '', length_cm: '', width_cm: '', height_cm: '', face_scope: '', attachment_method: '', source_reference: '', source_description: '', notes: '', sequence_no: String(Number(prev.sequence_no || 1) + 1) }));
-    setSuccess(ar ? 'تم حفظ المكون في إصدار BOM المسودة.' : 'Component saved to the draft BOM.');
-    setBomComponents(await manufacturingEngineeringApi.getBomComponents(selectedBomId));
+    };
+    if (editingBomComponentId) {
+      const updated = await manufacturingEngineeringApi.updateBomComponent(editingBomComponentId, payload);
+      onLogAudit?.('UPDATE_BOM_COMPONENT', `Updated BOM component ${updated.component_code || updated.component_name_ar}`, updated.id, 'product_bom_components');
+      setSuccess(ar ? 'تم تحديث المكوّن وأبعاده في المسودة.' : 'Component and dimensions updated in the draft.');
+    } else {
+      const created = await manufacturingEngineeringApi.addBomComponent({ bom_version_id: selectedBomId, ...payload });
+      onLogAudit?.('ADD_BOM_COMPONENT', `Added BOM component ${created.component_code || created.component_name_ar}`, created.id, 'product_bom_components');
+      setSuccess(ar ? 'تم حفظ المكوّن في إصدار BOM المسودة.' : 'Component saved to the draft BOM.');
+    }
+    const refreshed = await manufacturingEngineeringApi.getBomComponents(selectedBomId);
+    setBomComponents(refreshed);
+    resetBomComponentForm(refreshed);
   });
 
   const createRoutingDraft = () => runAction(async () => {
@@ -183,18 +252,26 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
     if (!step.operation_name_ar.trim()) throw new Error(ar ? 'اسم العملية مطلوب.' : 'Operation name is required.');
     if (step.estimated_minutes.trim() && !(Number(step.estimated_minutes) > 0)) throw new Error(ar ? 'الزمن المقدر يجب أن يكون أكبر من صفر أو يترك فارغًا.' : 'Estimated minutes must be greater than zero or left blank.');
     if (step.measured_minutes.trim() && !(Number(step.measured_minutes) > 0)) throw new Error(ar ? 'الزمن المقاس يجب أن يكون أكبر من صفر أو يترك فارغًا.' : 'Measured minutes must be greater than zero or left blank.');
-    const created = await manufacturingEngineeringApi.addRoutingStep({
-      routing_version_id: selectedRoutingId, step_sequence: routingSteps.length + 1,
-      department_code: step.department_code, operation_name_ar: step.operation_name_ar.trim(),
+    const sequence = Math.max(1, Number(step.step_sequence) || (Math.max(0, ...routingSteps.map((item) => Number(item.step_sequence) || 0)) + 1));
+    const payload = {
+      step_sequence: sequence, department_code: step.department_code, operation_name_ar: step.operation_name_ar.trim(),
       operation_name_en: step.operation_name_en.trim() || null, machine_or_line: step.machine_or_line.trim() || null,
       estimated_minutes: numberOrNull(step.estimated_minutes), measured_minutes: numberOrNull(step.measured_minutes),
       repeat_group: step.repeat_group.trim() || null, is_optional: Boolean(step.is_optional),
       source_reference: step.source_reference.trim() || null, notes: step.notes.trim() || null
-    });
-    onLogAudit?.('ADD_ROUTING_STEP', `Added routing operation ${created.operation_name_ar}`, created.id, 'manufacturing_routing_steps');
-    setStep((prev: any) => ({ ...prev, operation_name_ar: '', operation_name_en: '', machine_or_line: '', estimated_minutes: '', measured_minutes: '', repeat_group: '', source_reference: '', notes: '', is_optional: false }));
-    setSuccess(ar ? 'تم حفظ العملية بالترتيب المحدد.' : 'Routing operation saved in sequence.');
-    setRoutingSteps(await manufacturingEngineeringApi.getRoutingSteps(selectedRoutingId));
+    };
+    if (editingRoutingStepId) {
+      const updated = await manufacturingEngineeringApi.updateRoutingStep(editingRoutingStepId, payload);
+      onLogAudit?.('UPDATE_ROUTING_STEP', `Updated routing operation ${updated.operation_name_ar}`, updated.id, 'manufacturing_routing_steps');
+      setSuccess(ar ? 'تم تحديث العملية في المسودة.' : 'Operation updated in the draft.');
+    } else {
+      const created = await manufacturingEngineeringApi.addRoutingStep({ routing_version_id: selectedRoutingId, ...payload });
+      onLogAudit?.('ADD_ROUTING_STEP', `Added routing operation ${created.operation_name_ar}`, created.id, 'manufacturing_routing_steps');
+      setSuccess(ar ? 'تمت إضافة العملية يدويًا إلى المسار.' : 'Operation manually added to the route.');
+    }
+    const refreshed = await manufacturingEngineeringApi.getRoutingSteps(selectedRoutingId);
+    setRoutingSteps(refreshed);
+    resetRoutingStepForm(refreshed);
   });
 
   const tabs: { id: Tab; label: string; icon: React.ComponentType<any> }[] = [
@@ -243,6 +320,7 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
         </section>
         <section className={`${panelClass} space-y-4`}>
           <div className="flex items-center justify-between gap-2"><div><h2 className="text-sm font-black text-slate-900">{ar ? 'مكونات الإصدار' : 'Version Components'}</h2><p className="mt-1 text-[11px] text-slate-500">{selectedBom ? `${selectedBom.version_code} · ${bomComponents.length}` : (ar ? 'اختر إصدارًا لعرض مكوناته' : 'Choose a version to view its components')}</p></div><ClipboardList className="h-5 w-5 text-emerald-600" /></div>
+          {selectedBom?.status === 'draft' && canEdit && <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-[11px] leading-5 text-sky-900">{ar ? 'يمكن تعديل أي مكوّن موجود من زر القلم، بما في ذلك الكميات والأكواد والأبعاد الناقصة. لا تُملأ الأبعاد تلقائيًا؛ أدخل القيمة المؤكدة من مصدر المصنع فقط.' : 'Use the edit button to update existing components, including missing dimensions. Dimensions are never auto-invented; enter only factory-confirmed values.'}</p>}
           {selectedBom?.status === 'draft' && canEdit && <div className="grid gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 md:grid-cols-2">
             <div><label className={labelClass}>{ar ? 'اسم المكون بالعربية *' : 'Component name *'}</label><input className={inputClass} value={component.component_name_ar} onChange={(e) => setComponent({ ...component, component_name_ar: e.target.value })} /></div>
             <div><label className={labelClass}>{ar ? 'اسم المكون بالإنجليزية' : 'Component name (English)'}</label><input className={inputClass} value={component.component_name_en} onChange={(e) => setComponent({ ...component, component_name_en: e.target.value })} /></div>
@@ -259,9 +337,9 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
             <div className="md:col-span-2"><label className={labelClass}>{ar ? 'الوصف الأصلي كما ورد في المصدر' : 'Original source description'}</label><textarea className={inputClass} rows={2} value={component.source_description} onChange={(e) => setComponent({ ...component, source_description: e.target.value })} /></div>
             <div className="md:col-span-2"><label className={labelClass}>{ar ? 'ملاحظات / تعارضات' : 'Notes / conflicts'}</label><textarea className={inputClass} rows={2} value={component.notes} onChange={(e) => setComponent({ ...component, notes: e.target.value })} /></div>
             <label className="flex items-center gap-2 text-xs font-bold text-slate-700 md:col-span-2"><input type="checkbox" checked={component.is_required} onChange={(e) => setComponent({ ...component, is_required: e.target.checked })} />{ar ? 'مكوّن مطلوب وفق المصدر' : 'Required component per source'}</label>
-            <div className="md:col-span-2"><button onClick={() => void addComponent()} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white disabled:opacity-50"><Plus className="h-4 w-4" />{ar ? 'إضافة المكون للمسودة' : 'Add component to draft'}</button></div>
+            <div className="md:col-span-2 flex flex-wrap items-center gap-2"><button onClick={() => void addComponent()} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white disabled:opacity-50">{editingBomComponentId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{editingBomComponentId ? (ar ? 'حفظ تعديلات المكوّن' : 'Save component changes') : (ar ? 'إضافة المكون للمسودة' : 'Add component to draft')}</button>{editingBomComponentId && <button type="button" onClick={resetBomComponentForm} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-600"><X className="h-4 w-4" />{ar ? 'إلغاء التعديل' : 'Cancel edit'}</button>}</div>
           </div>}
-          <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[780px] text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3 text-start">#</th><th className="p-3 text-start">{ar ? 'المكون' : 'Component'}</th><th className="p-3 text-start">{ar ? 'الكود' : 'Code'}</th><th className="p-3 text-start">{ar ? 'الكمية' : 'Quantity'}</th><th className="p-3 text-start">{ar ? 'الأبعاد (ط×ع×ا)' : 'Dimensions (L×W×H)'}</th><th className="p-3 text-start">{ar ? 'النطاق' : 'Scope'}</th></tr></thead><tbody className="divide-y divide-slate-100">{bomComponents.map((c) => <tr key={c.id}><td className="p-3">{c.sequence_no}</td><td className="p-3 font-bold text-slate-800">{c.component_name_ar}<div className="font-normal text-slate-400">{c.component_name_en || ''}</div></td><td className="p-3 font-mono">{c.component_code || '—'}</td><td className="p-3">{c.quantity} {c.unit_of_measure}</td><td className="p-3 font-mono">{[c.length_cm, c.width_cm, c.height_cm].map((v) => v ?? '—').join(' × ')}</td><td className="p-3">{c.face_scope || '—'}</td></tr>)}{!bomComponents.length && <tr><td colSpan={6} className="p-7 text-center text-slate-400">{ar ? 'لا توجد مكونات محفوظة لهذا الإصدار.' : 'No components are stored for this version.'}</td></tr>}</tbody></table></div>
+          <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[900px] text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3 text-start">#</th><th className="p-3 text-start">{ar ? 'المكون' : 'Component'}</th><th className="p-3 text-start">{ar ? 'الكود' : 'Code'}</th><th className="p-3 text-start">{ar ? 'الكمية' : 'Quantity'}</th><th className="p-3 text-start">{ar ? 'الأبعاد (ط×ع×ا)' : 'Dimensions (L×W×H)'}</th><th className="p-3 text-start">{ar ? 'النطاق' : 'Scope'}</th>{selectedBom?.status === 'draft' && canEdit && <th className="p-3 text-start">{ar ? 'إجراءات' : 'Actions'}</th>}</tr></thead><tbody className="divide-y divide-slate-100">{bomComponents.map((c) => <tr key={c.id} className={editingBomComponentId === c.id ? 'bg-emerald-50' : ''}><td className="p-3">{c.sequence_no}</td><td className="p-3 font-bold text-slate-800">{c.component_name_ar}<div className="font-normal text-slate-400">{c.component_name_en || ''}</div></td><td className="p-3 font-mono">{c.component_code || '—'}</td><td className="p-3">{c.quantity} {c.unit_of_measure}</td><td className="p-3 font-mono">{[c.length_cm, c.width_cm, c.height_cm].map((v) => v ?? '—').join(' × ')}</td><td className="p-3">{c.face_scope || '—'}</td>{selectedBom?.status === 'draft' && canEdit && <td className="p-3"><div className="flex items-center gap-1"><button type="button" onClick={() => beginEditBomComponent(c)} title={ar ? 'تعديل المكوّن والأبعاد' : 'Edit component and dimensions'} className="rounded-lg border border-emerald-200 p-2 text-emerald-700 hover:bg-emerald-50"><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => void deleteBomComponent(c)} title={ar ? 'حذف من المسودة' : 'Delete from draft'} className="rounded-lg border border-rose-200 p-2 text-rose-700 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /></button></div></td>}</tr>)}{!bomComponents.length && <tr><td colSpan={selectedBom?.status === 'draft' && canEdit ? 7 : 6} className="p-7 text-center text-slate-400">{ar ? 'لا توجد مكونات محفوظة لهذا الإصدار.' : 'No components are stored for this version.'}</td></tr>}</tbody></table></div>
         </section>
       </div>}
 
@@ -274,8 +352,8 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
         </section>
         <section className={`${panelClass} space-y-4`}>
           <div className="flex items-center justify-between gap-2"><div><h2 className="text-sm font-black text-slate-900">{ar ? 'ترتيب العمليات الفعلية' : 'Factory Operations'}</h2><p className="mt-1 text-[11px] text-slate-500">{ar ? `${routingSteps.length} عملية في الإصدار المحدد` : `${routingSteps.length} operations in selected version`}</p></div><Factory className="h-5 w-5 text-emerald-600" /></div>
-          {selectedRouting?.status === 'draft' && canEdit && <div className="grid gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 md:grid-cols-2"><div><label className={labelClass}>{ar ? 'القسم الفعلي' : 'Actual department'}</label><select className={inputClass} value={step.department_code} onChange={(e) => setStep({ ...step, department_code: e.target.value })}>{departments.map((d) => <option key={d.value} value={d.value}>{ar ? d.ar : d.en}</option>)}</select></div><div><label className={labelClass}>{ar ? 'اسم العملية بالعربية *' : 'Operation name *'}</label><input className={inputClass} value={step.operation_name_ar} onChange={(e) => setStep({ ...step, operation_name_ar: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'اسم العملية بالإنجليزية' : 'Operation name (English)'}</label><input className={inputClass} value={step.operation_name_en} onChange={(e) => setStep({ ...step, operation_name_en: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'الماكينة/الخط' : 'Machine / line'}</label><input className={inputClass} value={step.machine_or_line} onChange={(e) => setStep({ ...step, machine_or_line: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'الزمن المقدر للعملية (اختياري)' : 'Estimated step minutes (optional)'}</label><input className={inputClass} type="number" min="0.001" step="0.001" value={step.estimated_minutes} onChange={(e) => setStep({ ...step, estimated_minutes: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'الزمن المقاس ميدانيًا (اختياري)' : 'Measured step minutes (optional)'}</label><input className={inputClass} type="number" min="0.001" step="0.001" value={step.measured_minutes} onChange={(e) => setStep({ ...step, measured_minutes: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'مجموعة التكرار (إن وجدت)' : 'Repeat group (if applicable)'}</label><input className={inputClass} value={step.repeat_group} onChange={(e) => setStep({ ...step, repeat_group: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'مرجع المصدر' : 'Source reference'}</label><input className={inputClass} value={step.source_reference} onChange={(e) => setStep({ ...step, source_reference: e.target.value })} /></div><div className="md:col-span-2"><label className={labelClass}>{ar ? 'ملاحظات' : 'Notes'}</label><textarea className={inputClass} rows={2} value={step.notes} onChange={(e) => setStep({ ...step, notes: e.target.value })} /></div><label className="flex items-center gap-2 text-xs font-bold text-slate-700 md:col-span-2"><input type="checkbox" checked={step.is_optional} onChange={(e) => setStep({ ...step, is_optional: e.target.checked })} />{ar ? 'عملية اختيارية وفق مسار الموديل' : 'Optional step for this model route'}</label><div className="md:col-span-2"><button onClick={() => void addRoutingStep()} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white disabled:opacity-50"><Plus className="h-4 w-4" />{ar ? 'إضافة العملية التالية' : 'Add next operation'}</button></div></div>}
-          <div className="space-y-2">{routingSteps.map((s) => { const d = departments.find((item) => item.value === s.department_code); return <div key={s.id} className="flex items-start gap-3 rounded-xl border border-slate-200 p-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-black text-emerald-700">{s.step_sequence}</div><div className="min-w-0 flex-1"><div className="text-xs font-black text-slate-800">{s.operation_name_ar} <span className="font-normal text-slate-400">· {ar ? d?.ar : d?.en}</span></div><div className="mt-1 text-[10px] text-slate-500">{s.machine_or_line || (ar ? 'ماكينة/خط غير محدد' : 'Machine/line not specified')} · {ar ? 'زمن مقدر' : 'Estimated'}: {s.estimated_minutes ?? '—'} · {ar ? 'زمن مقاس' : 'Measured'}: {s.measured_minutes ?? '—'} {s.repeat_group ? ` · ${ar ? 'تكرار' : 'Repeat'}: ${s.repeat_group}` : ''}</div></div></div>; })}{!routingSteps.length && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">{ar ? 'لا توجد عمليات مسجلة في هذا الإصدار.' : 'No operations have been recorded for this version.'}</p>}</div>
+          {selectedRouting?.status === 'draft' && canEdit && <div className="grid gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 md:grid-cols-2"><div className="md:col-span-2 rounded-xl border border-emerald-200 bg-white p-3 text-[11px] leading-5 text-emerald-900">{ar ? 'أدخل ترتيب الأقسام يدويًا حسب المسار الفعلي للموديل. يمكن تكرار القسم، وترك الزمن فارغًا حتى يتم قياسه واعتماده.' : 'Enter the actual model route manually. Departments may repeat; leave time blank until measured and validated.'}</div><div><label className={labelClass}>{ar ? 'ترتيب العملية' : 'Step sequence'}</label><input className={inputClass} type="number" min="1" step="1" value={step.step_sequence} onChange={(e) => setStep({ ...step, step_sequence: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'القسم الفعلي' : 'Actual department'}</label><select className={inputClass} value={step.department_code} onChange={(e) => setStep({ ...step, department_code: e.target.value })}>{departments.map((d) => <option key={d.value} value={d.value}>{ar ? d.ar : d.en}</option>)}</select></div><div><label className={labelClass}>{ar ? 'اسم العملية بالعربية *' : 'Operation name *'}</label><input className={inputClass} value={step.operation_name_ar} onChange={(e) => setStep({ ...step, operation_name_ar: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'اسم العملية بالإنجليزية' : 'Operation name (English)'}</label><input className={inputClass} value={step.operation_name_en} onChange={(e) => setStep({ ...step, operation_name_en: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'الماكينة/الخط' : 'Machine / line'}</label><input className={inputClass} value={step.machine_or_line} onChange={(e) => setStep({ ...step, machine_or_line: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'الزمن المقدر للعملية (اختياري)' : 'Estimated step minutes (optional)'}</label><input className={inputClass} type="number" min="0.001" step="0.001" value={step.estimated_minutes} onChange={(e) => setStep({ ...step, estimated_minutes: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'الزمن المقاس ميدانيًا (اختياري)' : 'Measured step minutes (optional)'}</label><input className={inputClass} type="number" min="0.001" step="0.001" value={step.measured_minutes} onChange={(e) => setStep({ ...step, measured_minutes: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'مجموعة التكرار (إن وجدت)' : 'Repeat group (if applicable)'}</label><input className={inputClass} value={step.repeat_group} onChange={(e) => setStep({ ...step, repeat_group: e.target.value })} /></div><div><label className={labelClass}>{ar ? 'مرجع المصدر' : 'Source reference'}</label><input className={inputClass} value={step.source_reference} onChange={(e) => setStep({ ...step, source_reference: e.target.value })} /></div><div className="md:col-span-2"><label className={labelClass}>{ar ? 'ملاحظات' : 'Notes'}</label><textarea className={inputClass} rows={2} value={step.notes} onChange={(e) => setStep({ ...step, notes: e.target.value })} /></div><label className="flex items-center gap-2 text-xs font-bold text-slate-700 md:col-span-2"><input type="checkbox" checked={step.is_optional} onChange={(e) => setStep({ ...step, is_optional: e.target.checked })} />{ar ? 'عملية اختيارية وفق مسار الموديل' : 'Optional step for this model route'}</label><div className="md:col-span-2 flex flex-wrap items-center gap-2"><button onClick={() => void addRoutingStep()} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white disabled:opacity-50">{editingRoutingStepId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{editingRoutingStepId ? (ar ? 'حفظ تعديل العملية' : 'Save operation changes') : (ar ? 'إضافة العملية إلى المسار' : 'Add operation to route')}</button>{editingRoutingStepId && <button type="button" onClick={resetRoutingStepForm} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-600"><X className="h-4 w-4" />{ar ? 'إلغاء التعديل' : 'Cancel edit'}</button>}</div></div>}
+          <div className="space-y-2">{routingSteps.map((s) => { const d = departments.find((item) => item.value === s.department_code); return <div key={s.id} className={`flex items-start gap-3 rounded-xl border p-3 ${editingRoutingStepId === s.id ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200'}`}><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-black text-emerald-700">{s.step_sequence}</div><div className="min-w-0 flex-1"><div className="text-xs font-black text-slate-800">{s.operation_name_ar} <span className="font-normal text-slate-400">· {ar ? d?.ar : d?.en}</span></div><div className="mt-1 text-[10px] text-slate-500">{s.machine_or_line || (ar ? 'ماكينة/خط غير محدد' : 'Machine/line not specified')} · {ar ? 'زمن مقدر' : 'Estimated'}: {s.estimated_minutes ?? '—'} · {ar ? 'زمن مقاس' : 'Measured'}: {s.measured_minutes ?? '—'} {s.repeat_group ? ` · ${ar ? 'تكرار' : 'Repeat'}: ${s.repeat_group}` : ''}</div></div>{selectedRouting?.status === 'draft' && canEdit && <div className="flex items-center gap-1"><button type="button" onClick={() => beginEditRoutingStep(s)} title={ar ? 'تعديل العملية' : 'Edit operation'} className="rounded-lg border border-emerald-200 p-2 text-emerald-700 hover:bg-emerald-50"><Pencil className="h-3.5 w-3.5" /></button><button type="button" onClick={() => void deleteRoutingStep(s)} title={ar ? 'حذف العملية من المسودة' : 'Delete operation from draft'} className="rounded-lg border border-rose-200 p-2 text-rose-700 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /></button></div>}</div>; })}{!routingSteps.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500"><p className="font-bold">{ar ? 'لا توجد عمليات مستوردة من المصدر لهذا الموديل.' : 'No department operations were imported from the source for this model.'}</p>{selectedRouting?.status === 'draft' && canEdit && <p className="mt-2 text-emerald-700">{ar ? 'استخدم نموذج الإدخال أعلاه لبناء المسار يدويًا، قسمًا بعد قسم.' : 'Use the form above to create the route manually, one operation at a time.'}</p>}</div>}</div>
           <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">{ar ? 'لا يتم تقسيم الزمن الإجمالي على الأقسام آليًا. اترك أزمنة الخطوات فارغة حتى تتوفر قياسات موثقة.' : 'Aggregate time is never auto-split across departments. Leave step times blank until measured values are sourced.'}</p>
         </section>
       </div>}
