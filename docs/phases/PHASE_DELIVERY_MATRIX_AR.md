@@ -1,4 +1,4 @@
-# خريطة مراحل Sleepee وبوابات القبول — v2.2.1 Candidate
+# خريطة مراحل Sleepee وبوابات القبول — v2.2.2 Security Candidate
 
 | المجال | ما هو موجود في المصدر الحالي | الحالة المحلية | ما يمنع الإغلاق النهائي |
 |---|---|---|---|
@@ -15,13 +15,13 @@
 | Customer Service / Warranty | Customer 360، تذاكر، مرفقات خاصة، ضمان، استبدال وبوابة عامة | PARTIAL | اعتماد سياسات الاستبدال/التعويض والضمان، واختبار RLS والخصوصية |
 | Labels / Printing | Label Designer، قوالب، QR/Barcode، Print Jobs وسجل الطباعة | CODE PRESENT / HARDWARE NOT VERIFIED | اختبار فعلي على Zebra ZD220 وBrowser Print؛ لا يسجل Printed دون إثبات جهاز |
 | الأمن والبيانات | RLS policies وRPCs وعقود صلاحيات ضمن SQL المقترح | REVIEW_ONLY | نشر Staging واختبار كل دور ورفض الوصول غير المصرح |
-| Release | 57/57 فحص محلي، 73 ملف صياغة، 37/37 pairing | PARTIAL | `npm ci` ثم TypeScript وVite Build؛ registry كان غير متاح (`EAI_AGAIN`) |
+| Release | 58/58 فحص محلي، 73 ملف صياغة، 38/38 pairing | PARTIAL | `npm ci` ثم TypeScript وVite Build؛ registry كان غير متاح (`EAI_AGAIN`) |
 
 ## سجل بوابات الإصدار
-- Migrations 001–037 كلها `REVIEW_ONLY` وغير مطبقة.
+- Migrations 001–038 كلها `REVIEW_ONLY` وغير مطبقة.
 - Supabase live / RLS / Auth / Storage / Realtime / Backup-Restore / Concurrency: NOT VERIFIED.
 - GitHub وGoogle AI Studio: NOT SYNCED.
 - بيانات المصنع: لا تعتمد تلقائيًا؛ لا تزال قرارات المصدر المفتوحة قائمة.
 
 ## قرار الحالة
-v2.2.1 حزمة تطوير مرشحة وليست إغلاقًا نهائيًا أو Production Ready. نجاح الاختبارات المحلية لا يحل محل typecheck/build أو اختبار Staging أو اعتماد المصنع.
+v2.2.2 حزمة معالجة أمنية مرشحة وليست إغلاقًا نهائيًا أو Production Ready. نجاح الاختبارات المحلية لا يحل محل typecheck/build أو اختبار Staging أو اعتماد المصنع.

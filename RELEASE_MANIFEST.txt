@@ -2,14 +2,6 @@ SLEEPEE v2.2.1 MACHINE / ROUTING / ENGINEERING CHANGE CANDIDATE
 Package version: 2.2.1-machine-routing-change-snapshot-candidate
 Base: SLEEPEE_v2.2.0_PHASE1_ENGINEERING_REVIEW_CANDIDATE
 Changes: machine master, machine capabilities and source-backed capacity rates, shifts and downtime, machine-aware routing, alternative machine options, immutable Production Version engineering snapshots, controlled Engineering Change workflow, migration 037 and updated release documentation.
-
-VERIFIED LOCAL CHECKS (2026-12-08):
-- npm.cmd ci --no-audit --no-fund: PASS (71 packages installed)
-- npm.cmd run typecheck: PASS (tsc --noEmit; no errors)
-- npm.cmd run build: PASS (Vite 8.4.1; 1801 modules transformed; dist generated)
-- Existing local verification: verify:all 57/57 PASS; verify:release PASS; source syntax 73 files / 0 errors; migration pairing 37/37; v2.2.1 controls 49 assertions PASS.
-- Build warnings remain: large JS chunk (>500 kB) and ineffective dynamic imports for modules also statically imported. Build succeeded; warnings are not certified as resolved.
-
-STATUS: CANDIDATE_REVIEW_ONLY — NOT PRODUCTION-CERTIFIED.
-EXTERNAL EXECUTION: Migrations 001-037 NOT APPLIED; PostgreSQL parser/execution NOT RUN; Supabase Staging/live RLS/Auth/Storage/Realtime NOT VERIFIED; factory engineering sign-off outstanding; physical printer/device operation NOT VERIFIED; GitHub push and Google AI Studio sync NOT PERFORMED.
-SAFETY: All proposed migrations remain REVIEW_ONLY. Do not apply to Production. Do not commit real .env or credentials; only .env.example is included.
+Local checks: verify:all 57/57 PASS; verify:release PASS; source syntax 73/0; migration pairing 37/37; v2.2.1 controls 49 assertions PASS.
+Status: CANDIDATE_REVIEW_ONLY; TypeScript typecheck NOT VERIFIED (vite/client missing); Vite production build NOT VERIFIED (vite missing after npm registry EAI_AGAIN).
+External execution: Migrations 001-037 NOT APPLIED; Supabase live/RLS/Auth/Storage/Realtime NOT VERIFIED; factory data signoff outstanding; physical printing NOT VERIFIED; GitHub push and Google AI Studio sync NOT PERFORMED.

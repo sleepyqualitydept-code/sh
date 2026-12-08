@@ -59,6 +59,7 @@ const checks = [
   ['v2.1.9 Production Version draft editing and server validation', 'scripts/test-v219-production-version-draft-edit.mjs'],
   ['v2.2.0 BOM/Routing engineering detail comparison', 'scripts/test-v220-engineering-detail-comparison.mjs'],
   ['v2.2.1 machine master, machine-aware routing, immutable snapshots and Engineering Change', 'scripts/test-v221-machine-change-snapshot.mjs'],
+  ['v2.2.2 SECURITY DEFINER fail-closed hardening', 'scripts/test-v222-security-hardening.mjs'],
 ];
 
 let failed = 0;

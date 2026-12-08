@@ -1,7 +1,7 @@
 {
   "name": "sleepee-manufacturing-platform",
   "private": true,
-  "version": "2.2.1-machine-routing-change-snapshot-candidate",
+  "version": "2.2.2-security-hardening-candidate",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -67,7 +67,8 @@
     "test:v218-production-version-comparison": "node scripts/test-v218-production-version-comparison.mjs",
     "test:v219-production-version-draft-edit": "node scripts/test-v219-production-version-draft-edit.mjs",
     "test:v220-engineering-detail-comparison": "node scripts/test-v220-engineering-detail-comparison.mjs",
-    "test:v221-engineering-controls": "node scripts/test-v221-machine-change-snapshot.mjs"
+    "test:v221-engineering-controls": "node scripts/test-v221-machine-change-snapshot.mjs",
+    "test:v222-security": "node scripts/test-v222-security-hardening.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",
