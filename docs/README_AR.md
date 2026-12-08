@@ -1,38 +1,37 @@
 # Sleepee — دليل المشروع الموحد
 
-**الإصدار:** 1.7.0-rc.2 — **الحالة:** مرشح مصدر موحد للمراجعة، وليس معتمدًا للإنتاج.
+**الإصدار الحالي:** 1.9.0-integration-candidate. **الحالة:** مرشح تكامل للمراجعة، غير معتمد للإنتاج وغير متحقق على Supabase حي.
 
-## ترتيب المرجعية
-1. `reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md` المرجعية التجارية الحاكمة، محفوظة دون تعديل.
-2. ملحق توضيحات المالك ومراجع التشغيل تُستخدم لتسجيل بيانات المصنع وعدم التخمين.
-3. الكود يطبق المتطلبات ولا يملك صلاحية اختراع قواعد تشغيل أو بيانات مصنع.
-4. ملفات `../supabase/proposed-migrations/` مقترحة فقط؛ لا تنفذ تلقائيًا.
+## ابدأ من هنا
+1. `README_START_HERE_AR.md` — خطوات فتح الحزمة وتشغيلها محليًا.
+2. `FINAL_PACKAGE_README_AR.md` — ما يحتويه الإصدار وحدود الاعتماد.
+3. `UPLOAD_GUIDE_AR.md` — استبدال ملفات المشروع داخل المستودع الحالي والمزامنة من طرف المالك؛ لا ينشئ فرعًا أو مستودعًا جديدًا.
+4. `docs/quality/V1_9_0_VERIFICATION_RESULTS_AR.md` — نتائج الاختبارات الفعلية وحدودها.
+5. `docs/quality/V1_9_0_SCOPE_AND_REMAINING_REGISTER_AR.md` — سجل البنود المتبقية والقرارات المطلوبة.
 
-## أقسام المستودع
-- `architecture/`: مخططات النظام وتدفق العمل.
-- `phases/`: خريطة مراحل القبول.
-- `security/`: مصفوفة الأدوار والصلاحيات.
-- `operations/`: ضوابط تغيير قاعدة البيانات والتكامل الخارجي.
-- `quality/`: نتائج الاختبارات وحالة الحزمة.
-- `reference/`: المرجعية والمخططات والسجلات.
-- `../supabase/proposed-migrations/`: أربعة ملفات تأسيس وعقود وسياسات وRealtime، وجميعها REVIEW ONLY.
-- `../supabase/verification/`: استعلامات قراءة فقط بعد أي نشر معتمد.
+## المرجعية
+- `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md` هي المرجعية التجارية الحاكمة ومحفوظة دون تعديل.
+- بيانات المصنع الأصلية محفوظة في `supabase/seeds/source_import_staging/` ولا تُرحّل إلى جداول التشغيل قبل مطابقتها واعتمادها.
+- ملفات `supabase/proposed-migrations/` مقترحات `REVIEW_ONLY`؛ لا تُنفذ على Production مباشرة.
 
-## التشغيل المحلي
+## تشغيل محلي
 ```powershell
 npm.cmd ci
 npm.cmd run verify:release
 npm.cmd run test:labels
+npm.cmd run test:source-syntax
+npm.cmd run test:operational-guardrails
 npm.cmd run typecheck
 npm.cmd run build
 npm.cmd run dev
 ```
-انسخ `.env.example` إلى `.env.local` وضع بيانات Supabase في بيئة التطوير فقط. لا ترفع ملف البيئة.
 
-## ضوابط لا تتغير
-- لا Firebase أو backend بديل.
-- `models` هو الكيان المعتمد للموديل؛ لا تنشئ جدول `products` ثانيًا.
-- لا بيانات تشغيل أو BOM أو أزمنة افتراضية.
-- لا تعديل مباشر لسجلات الضمان والسيريال والتاريخ والطباعة.
-- لا تسجل `Printed` دون تأكيد مادي من تكامل الطابعة.
-- لا تنفيذ على Supabase Production من هذه الحزمة.
+انسخ `.env.example` إلى `.env.local` وأدخل مفاتيح Supabase في بيئة التطوير فقط. لا ترفع `.env.local`.
+
+## ضوابط أساسية
+- React + TypeScript + Vite + Supabase فقط؛ لا Firebase/Firestore.
+- `models` هو كيان المنتج وفق المرجعية؛ لا تنشئ جدول منتجات مكررًا.
+- لا تخمين لأكواد الخامات أو أبعاد الموديلات أو كميات BOM أو أزمنة الأقسام.
+- لا تعرض بيانات العملاء الشخصية من بوابة التحقق العامة أو ملفات التصدير.
+- لا تسجل الطباعة ناجحة دون تأكيد فعلي من الطابعة.
+- لا تعتبر أي Migration منشورة من مجرد وجودها في الحزمة.

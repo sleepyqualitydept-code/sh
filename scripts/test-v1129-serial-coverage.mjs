@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const api=fs.readFileSync('src/api/productionExecutionApi.ts','utf8');
+const ui=fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx','utf8');
+assert.match(api,/getBatchSerialCoverage\(batchId: string, batchLines: any\[\]\)/);
+assert.match(api,/from\('serial_numbers'\)/);
+assert.match(api,/\.eq\('batch_id', batchId\)/);
+assert.match(api,/gap: allocated - serials\.length/);
+assert.match(ui,/getBatchSerialCoverage\(batch\.id, lines\)/);
+assert.match(ui,/مطابقة السيريالات مع تخصيص الدفعة/);
+assert.match(ui,/لا تعني اعتماد الجودة أو اكتمال الإنتاج/);
+console.log('PASS: batch-level serial coverage is read-only, sourced from existing serial_numbers, compared to allocated quantity, and explicitly not treated as quality/completion approval.');

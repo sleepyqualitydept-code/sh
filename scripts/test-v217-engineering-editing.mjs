@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const view = fs.readFileSync('src/components/ManufacturingEngineeringView.tsx', 'utf8');
+const api = fs.readFileSync('src/api/manufacturingEngineeringApi.ts', 'utf8');
+for (const token of ['duplicateBomComponent', 'duplicateRoutingStep', 'DUPLICATE_BOM_COMPONENT', 'DUPLICATE_ROUTING_STEP', 'Required unmapped', 'Missing estimates', 'نسخ المكوّن إلى صف جديد', 'نسخ العملية إلى خطوة جديدة']) assert.ok(view.includes(token), `Engineering editing control missing: ${token}`);
+for (const token of ['addBomComponent', 'addRoutingStep']) assert.ok(api.includes(token), `Existing create API missing: ${token}`);
+assert.match(view, /activeVersion\.status !== 'draft'/);
+assert.match(view, /nextSequence = Math\.max\(0, \.\.\.bomComponents/);
+assert.match(view, /nextSequence = Math\.max\(0, \.\.\.routingSteps/);
+console.log('PASS: v2.1.7 draft-only BOM component and Routing operation duplication, audit events, and completeness indicators.');

@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration = fs.readFileSync('supabase/proposed-migrations/20261207_030_production_scrap_execution_register_REVIEW_ONLY.sql','utf8');
+const api = fs.readFileSync('src/api/productionExecutionApi.ts','utf8');
+const ui = fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx','utf8');
+assert.match(migration,/disposition_id uuid NOT NULL UNIQUE/);
+assert.match(migration,/disposition='scrap'/);
+assert.match(migration,/FOR UPDATE/);
+assert.match(migration,/BEFORE UPDATE OR DELETE/);
+assert.match(migration,/audit_logs/);
+assert.match(migration,/Administrator','Production Manager/);
+assert.match(api,/sleepee_v32_record_production_scrap_execution/);
+assert.match(api,/getScrapExecutions/);
+assert.match(ui,/recordScrapExecution/);
+assert.match(ui,/لم يتم ترحيل حركة مخزنية/);
+assert.doesNotMatch(migration,/INSERT INTO public\.inventory_transactions/i,'Scrap execution register must not pretend to post finished-goods inventory');
+console.log('PASS v1.13.4 controlled physical scrap execution guardrails');

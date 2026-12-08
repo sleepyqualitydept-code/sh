@@ -1,0 +1,1 @@
+Historical file manifest for Sleepee v1.8.x. For the current v1.9.0 candidate see `V1_9_FILE_MANIFEST.txt` and `RELEASE_MANIFEST.txt`.

@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/proposed-migrations/20261207_022_routing_stage_material_issue_REVIEW_ONLY.sql','utf8');
+const api=fs.readFileSync('src/api/supplyChainApi.ts','utf8');
+const ui=fs.readFileSync('src/components/InventoryOperationsPanel.tsx','utf8');
+assert.match(migration,/ADD COLUMN production_order_line_id/); assert.match(migration,/ADD COLUMN routing_step_id/);
+assert.match(migration,/ORDER_LINE_BOM_RESERVATION_REQUIRED_FOR_ROUTING_ISSUE/); assert.match(migration,/rs\.routing_version_id=v_routing_id AND rs\.is_optional=false/);
+assert.match(migration,/FOR UPDATE/); assert.match(migration,/INVENTORY_ISSUE_EXCEEDS_RESERVATION/); assert.match(migration,/quality_status='accepted'/);
+assert.match(migration,/INSERT INTO public\.audit_logs/); assert.match(api,/sleepee_v27_issue_reserved_material_at_step/); assert.match(api,/routingSteps/);
+assert.match(ui,/const \[issueRoutingStep,setIssueRoutingStep\]=useState/); assert.match(ui,/اختر مرحلة التشغيل/); assert.match(ui,/issueReservedMaterialAtRoutingStep/);
+console.log('PASS: routing-stage material issue validates approved routing, reservation/order-line linkage, stock tracking and audit traceability.');

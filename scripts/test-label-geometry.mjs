@@ -1,11 +1,12 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const ts = require('@typescript/typescript6');
+const tsModule = require('typescript');
+const ts = tsModule.default ?? tsModule;
 const Module = require('node:module');
 const sourcePath = path.join(root, 'src/api/labelTemplatesApi.ts');
 const source = fs.readFileSync(sourcePath, 'utf8');

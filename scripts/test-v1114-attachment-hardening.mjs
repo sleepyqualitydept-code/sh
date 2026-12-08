@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const api = fs.readFileSync('src/api/serviceAttachmentsApi.ts','utf8');
+const migration = fs.readFileSync('supabase/proposed-migrations/20261207_019_service_attachment_storage_limits_REVIEW_ONLY.sql','utf8');
+const verify = fs.readFileSync('supabase/verification/20261207_019_service_attachment_storage_limits_verify_REVIEW_ONLY.sql','utf8');
+const preflight = fs.readFileSync('supabase/operations/20261207_019_service_attachment_storage_limits_preflight_READ_ONLY.sql','utf8');
+assert.ok(api.includes('SERVICE_ATTACHMENT_MAX_BYTES = 15 * 1024 * 1024'));
+for (const type of ['application/pdf','image/jpeg','image/png','image/webp']) assert.ok(api.includes(type) && migration.includes(type));
+assert.ok(api.includes('file.size > SERVICE_ATTACHMENT_MAX_BYTES'));
+assert.ok(api.includes('expiresIn > 600') && api.includes('expiresIn < 30'));
+assert.ok(api.includes("filePath.startsWith(`${caseId}/`)"));
+assert.ok(migration.includes("where id='service' and public=false") && migration.includes('SLEEPEE_019_PREFLIGHT_FAILED'));
+assert.ok(verify.includes('file_size_limit') && preflight.includes('service_object_count'));
+console.log('PASS: service attachment size/type/expiry guards and private bucket migration contracts.');

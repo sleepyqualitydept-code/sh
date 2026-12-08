@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration = fs.readFileSync('supabase/proposed-migrations/20261207_020_mrp_to_pr_quantity_alignment_REVIEW_ONLY.sql','utf8');
+const verify = fs.readFileSync('supabase/verification/20261207_020_mrp_to_pr_quantity_alignment_verify_REVIEW_ONLY.sql','utf8');
+const ui = fs.readFileSync('src/api/supplyChainApi.ts','utf8');
+assert.match(migration,/FOR UPDATE/,'MRP run must be locked while PR is created');
+assert.match(migration,/MRP_RUN_ALREADY_HAS_ACTIVE_PR/,'duplicate active PR must be blocked');
+assert.match(migration,/greatest\(r\.net_requirement,coalesce\(m\.minimum_order_qty,0\)\)/,'MOQ must be applied');
+assert.match(migration,/ceil\(greatest\(r\.net_requirement,coalesce\(m\.minimum_order_qty,0\)\)\/m\.purchase_pack_qty\)/,'purchase pack must round upward');
+assert.match(migration,/r\.base_uom=m\.base_uom/,'UOM must match the material master');
+assert.match(migration,/linked_requisition_line_id=prl\.id/,'MRP requirement must be linked to created PR line');
+assert.match(verify,/applies_purchase_pack/);
+assert.match(ui,/sleepee_v18_create_requisition/,'UI must call the aligned server-side RPC');
+console.log('PASS: v1.11.8 MRP-to-PR server quantity alignment, locking, duplicate guard, UOM validation and traceability contracts.');

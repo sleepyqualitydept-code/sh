@@ -1,23 +1,27 @@
-# خريطة المراحل وبوابات القبول — Sleepee v1.7.0-rc.2
+# خريطة مراحل Sleepee وبوابات القبول — v2.2.1 Candidate
 
-| المجال | ما يوجد في المصدر | الحالة | الدليل المتبقي قبل التشغيل الحي |
+| المجال | ما هو موجود في المصدر الحالي | الحالة المحلية | ما يمنع الإغلاق النهائي |
 |---|---|---|---|
-| المرجعية والبيانات | SSoT محفوظة دون تعديل؛ لا بيانات تشغيل افتراضية | CODE-VERIFIED | اعتماد بيانات الموديلات والخامات من مصادر المصنع الأصلية |
-| البيانات الأساسية | الفئات والعلامات والموديلات والمقاسات وأنواع المنتج | CODE-VERIFIED / DATABASE NOT VERIFIED | نشر مخطط معتمد ثم CRUD/RLS بحسب الدور |
-| أوامر الإنتاج | إنشاء ذري للأمر وبنوده، تحقق مراجع السطور، انتقالات محكومة | CODE-UPDATED / NOT RUNTIME-VERIFIED | PostgreSQL/RLS وتجارب المعاملات على قاعدة الهدف |
-| الدفعات والإنتاج الجزئي | تخصيص لكل Batch إلى Order Line، أكثر من دفعة للأمر، منع تجاوز الكمية | CODE-UPDATED / NOT RUNTIME-VERIFIED | اختبار معاملات التخصيص المتزامنة واحتساب الإنتاج في قاعدة فعلية |
-| السيريالات | توليد من تخصيص الدفعة، دعم أكثر من موديل في الدفعة | CODE-UPDATED / NOT RUNTIME-VERIFIED | اختبار عدم التكرار والتزامن والعلاقات FK |
-| الملصقات | محرر قوالب هندسي واختبارات حدود العناصر | اختبارات هندسة سابقة ناجحة | حفظ/استعادة القالب في Supabase واختبار المقاسات الفعلية |
-| الطباعة | Print Jobs وسجل الطلبات ومسارات فشل آمن | غير معتمدة ماديًا | Browser Print/ZPL مع Zebra ZD220 وإثبات إخراج فعلي قبل `Printed` |
-| الضمان | سياسة فئة/علامة/موديل، فاتورة المستهلك، لقطة مدة وتاريخ ثابتة | CODE-UPDATED / NOT RUNTIME-VERIFIED | اختبار صلاحية السيريال وتاريخ الفاتورة والتكرار وRLS؛ تحقق فاتورة POS غير متوفر |
-| خدمة العملاء | تذاكر وملاحظات ومرفقات وسجل تاريخي | CODE-VERIFIED / DB NOT VERIFIED | RLS والتخزين الخاص واختبار الدور |
-| الاستبدال | طلب مربوط بتذكرة وسيريال؛ سجل انتقال | جزئي عمدًا | اعتماد سياسة السيريال الأصلي/البديل ونقل أو استمرار الضمان قبل الموافقة النهائية |
-| BOM وRouting | مواصفات ومسودات BOM ومسارات تصنيع بإصدارات | CODE-VERIFIED / بيانات المصنع غير مدخلة | إدخال المصدر المعتمد، دورة اعتماد النسخ وربطها بأوامر الإنتاج |
-| الصلاحيات | 7 أدوار، تضييق قراءة profiles إلى المستخدم نفسه/Administrator، ونطاق بحث الإنتاج مقيد | SQL REVIEW ONLY | اختبار كل دور وحالات الرفض على قاعدة مطابقة قبل الإنتاج |
-| البناء والأنواع | `verify:release` نجح على rc.2؛ تثبيت الاعتماديات لم يكتمل هنا | PARTIAL / CI REQUIRED | تشغيل npm ci وtest:labels وtypecheck وbuild في GitHub Actions |
+| المرجعية والبيانات | SSoT v1.0 محفوظة دون تعديل؛ لا بيانات تشغيل افتراضية | PASS بنيويًا | اعتماد قرارات المالك وبيانات المصنع الأصلية |
+| البيانات الأساسية | العلامات والفئات والموديلات والمقاسات والخامات | CODE PRESENT / LIVE NOT VERIFIED | نشر مخطط Staging واختبار CRUD/RLS لكل دور |
+| Engineering / BOM | محرر BOM وإصدارات ومقارنة وحقول خامات وأبعاد ومراجعة مصدر | PARTIAL | حسم 393 قرارًا، ربط SAP الفريد، تصحيح القيم السالبة، اعتماد الموديلات |
+| Routing / Machine Master | سجل الماكينات، القدرات، الطاقة، الورديات، التوقفات، الماكينة الأساسية والبدائل، تحقق توافق | CODE ADDED IN v2.2.1 | إدخال بيانات المصنع، اختبار SQL/RLS، قياس الأزمنة والطاقة الفعلية |
+| Engineering Change | طلب تغيير، تقييم أثر، انتقالات RPC، اعتماد، تنفيذ بإصدار جديد، سجل append-only | CODE ADDED IN v2.2.1 | مراجعة SQL واختبار كل انتقال وصلاحياته على Staging |
+| Production Version Snapshot | لقطة BOM/Routing/CAD/Machine/Capacity/Shift/Downtime مع fingerprint، ووراثتها لأمر الإنتاج | CODE ADDED IN v2.2.1 | اختبار التزامن وثبات اللقطة على PostgreSQL حي ومراجعة legacy snapshots |
+| Planning & Supply Chain | MRP، تغطية التوريد، جاهزية الخطة، PR/PO/GRN، المحاكاة وتوقيت التوريد | LOCAL CONTRACT TESTS PASS | تجربة دورة متصلة على Staging، بيانات Lead Time ومخزون معتمدة، دون تحويل المنصة إلى ERP |
+| Manufacturing Execution | أوامر ودفعات، مراحل Routing، عيوب، إعادة تشغيل، QC، سيريالات، خردة وتسوية | LOCAL CONTRACT TESTS PASS | اختبار طرف لطرف مع بيانات Routing معتمدة وماكينات المصنع الفعلية |
+| Warehouse & Inventory | دفتر حركات، حجز، صرف، تحويل، جرد، Pick/Dispatch/Custody/Shortage/Returns | LOCAL CONTRACT TESTS PASS | اختبار المعاملات والرصيد الفعلي والاستلام والفحص والتسوية على Staging |
+| Operational Center | Dashboard، مؤشرات، بحث، تنبيهات، تقارير ومركز تشغيل | CODE PRESENT / LIVE NOT VERIFIED | مطابقة KPIs بمصادرها الحية واختبار الصلاحيات |
+| Customer Service / Warranty | Customer 360، تذاكر، مرفقات خاصة، ضمان، استبدال وبوابة عامة | PARTIAL | اعتماد سياسات الاستبدال/التعويض والضمان، واختبار RLS والخصوصية |
+| Labels / Printing | Label Designer، قوالب، QR/Barcode، Print Jobs وسجل الطباعة | CODE PRESENT / HARDWARE NOT VERIFIED | اختبار فعلي على Zebra ZD220 وBrowser Print؛ لا يسجل Printed دون إثبات جهاز |
+| الأمن والبيانات | RLS policies وRPCs وعقود صلاحيات ضمن SQL المقترح | REVIEW_ONLY | نشر Staging واختبار كل دور ورفض الوصول غير المصرح |
+| Release | 57/57 فحص محلي، 73 ملف صياغة، 37/37 pairing | PARTIAL | `npm ci` ثم TypeScript وVite Build؛ registry كان غير متاح (`EAI_AGAIN`) |
 
-## ضوابط قاعدة البيانات
-أضيفت ملفات SQL المقترحة 001–004 (والرابع يضم جداول Realtime المشتركة فيها الواجهة) وتظل REVIEW ONLY. لا تنقلها إلى `supabase/migrations` ولا تنفذها على Supabase Production. فحص قاعدة Supabase السابق وجد غياب مخطط التطبيق وقت الفحص؛ يجب إعادة الفحص قبل أي نشر مستقبلي.
+## سجل بوابات الإصدار
+- Migrations 001–037 كلها `REVIEW_ONLY` وغير مطبقة.
+- Supabase live / RLS / Auth / Storage / Realtime / Backup-Restore / Concurrency: NOT VERIFIED.
+- GitHub وGoogle AI Studio: NOT SYNCED.
+- بيانات المصنع: لا تعتمد تلقائيًا؛ لا تزال قرارات المصدر المفتوحة قائمة.
 
-## الحكم
-الحزمة موحدة من ناحية المصدر، لكنها ليست LIVE-VERIFIED أو Production-Ready. الطباعة المادية، نشر المخطط، RLS/Auth/Storage/Realtime، والتحقق من سياسات الضمان والاستبدال تظل شروط تشغيل حقيقية لا يمكن إثباتها من ملفات المصدر وحدها.
+## قرار الحالة
+v2.2.1 حزمة تطوير مرشحة وليست إغلاقًا نهائيًا أو Production Ready. نجاح الاختبارات المحلية لا يحل محل typecheck/build أو اختبار Staging أو اعتماد المصنع.

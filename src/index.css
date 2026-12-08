@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body, #root { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #sleepee-report-print-root, #sleepee-report-print-root * { visibility: visible !important; }
+  #sleepee-report-print-root { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #111827 !important; }
+  #sleepee-report-print-root .sleepee-report-no-print { display: none !important; }
+  #sleepee-report-print-root .shadow-sm, #sleepee-report-print-root .shadow-md { box-shadow: none !important; }
+  #sleepee-report-print-root .backdrop-blur-md { backdrop-filter: none !important; }
+  #sleepee-report-print-root table { break-inside: auto; }
+  #sleepee-report-print-root tr, #sleepee-report-print-root .rounded-2xl { break-inside: avoid; }
+}

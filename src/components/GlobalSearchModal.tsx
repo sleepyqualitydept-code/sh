@@ -3,15 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Search, 
-  X, 
-  Hash, 
-  User, 
-  FileText, 
-  ShieldCheck, 
-  RefreshCw, 
+  Search,
+  X,
+  Hash,
+  User,
+  FileText,
+  ShieldCheck,
+  ClipboardList,
+  Layers,
+  RefreshCw,
+  Printer,
   ChevronRight,
   Sparkles,
 } from 'lucide-react';
@@ -22,23 +25,29 @@ interface GlobalSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: Language;
-  onNavigate: (tab: string, subTab: string, recordId?: string) => void;
+  currentRole: string;
+  onNavigate: (path: string, state?: { globalSearch: { kind: SearchResult['match_type']; recordId: string; query: string } }) => void;
 }
 
 interface SearchResult {
-  match_type: 'customer' | 'serial' | 'service_case' | 'warranty' | 'order' | 'batch';
+  match_type: 'customer' | 'serial' | 'service_case' | 'warranty' | 'order' | 'batch' | 'replacement' | 'print_job';
   record_id: string;
   display_text: string;
   meta: any;
 }
 
-export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }: GlobalSearchModalProps) {
+export default function GlobalSearchModal({ isOpen, onClose, lang, currentRole, onNavigate }: GlobalSearchModalProps) {
   const [query, setQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [searchError, setSearchError] = useState<string>('');
+  const requestSequence = useRef(0);
 
   useEffect(() => {
     if (!isOpen) {
+      requestSequence.current += 1;
+      setLoading(false);
+      setSearchError('');
       setQuery('');
       setResults([]);
       return;
@@ -48,24 +57,30 @@ export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }:
   const handleSearch = async (searchTerm: string) => {
     setQuery(searchTerm);
     if (!searchTerm || searchTerm.trim().length < 2) {
+      requestSequence.current += 1;
       setResults([]);
+      setSearchError('');
+      setLoading(false);
       return;
     }
 
+    const requestId = ++requestSequence.current;
+    setSearchError('');
     setLoading(true);
     try {
-      if (supabase) {
-        const { data, error } = await supabase.rpc('global_search', { p_query: searchTerm.trim() });
-        if (!error && data) {
-          setResults(data);
-          setLoading(false);
-          return;
-        }
-      }
+      if (!supabase) throw new Error('Supabase client is not configured.');
+      const { data, error } = await supabase.rpc('global_search', { p_query: searchTerm.trim() });
+      if (requestId !== requestSequence.current) return;
+      if (error) throw error;
+      setResults((data || []) as SearchResult[]);
     } catch (err) {
       console.warn('Global search RPC call warning:', err);
+      if (requestId === requestSequence.current) {
+        setResults([]);
+        setSearchError(lang === 'ar' ? 'تعذر تنفيذ البحث. تحقق من الاتصال والصلاحيات ثم أعد المحاولة.' : 'Search failed. Check connection and permissions, then retry.');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   };
 
@@ -77,29 +92,44 @@ export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }:
       case 'serial': return <Hash className="w-4 h-4 text-indigo-600" />;
       case 'service_case': return <FileText className="w-4 h-4 text-amber-600" />;
       case 'warranty': return <ShieldCheck className="w-4 h-4 text-sky-600" />;
+      case 'order': return <ClipboardList className="w-4 h-4 text-emerald-600" />;
+      case 'batch': return <Layers className="w-4 h-4 text-violet-600" />;
+      case 'replacement': return <RefreshCw className="w-4 h-4 text-rose-600" />;
+      case 'print_job': return <Printer className="w-4 h-4 text-indigo-600" />;
       default: return <Search className="w-4 h-4 text-slate-500" />;
     }
   };
 
+  const handleClearSearch = () => {
+    requestSequence.current += 1;
+    setQuery('');
+    setResults([]);
+    setSearchError('');
+    setLoading(false);
+  };
+
   const handleSelectResult = (item: SearchResult) => {
+    const routes: Record<SearchResult['match_type'], string> = {
+      customer: '/customer-service/customers',
+      serial: ['Administrator', 'Production Manager', 'Production Operator'].includes(currentRole) ? '/serialization/search' : '/warranty/activations',
+      service_case: '/customer-service/cases',
+      warranty: '/warranty/search',
+      order: '/production/orders',
+      batch: '/production/batches',
+      replacement: '/replacement/requests',
+      print_job: '/printing/jobs'
+    };
     onClose();
-    switch (item.match_type) {
-      case 'customer':
-        onNavigate('cs', 'customers', item.record_id);
-        break;
-      case 'serial':
-        onNavigate('serialization', 'search', item.display_text);
-        break;
-      case 'service_case':
-        onNavigate('cs', 'cases', item.record_id);
-        break;
-      case 'warranty':
-        onNavigate('warranty', 'search', item.display_text);
-        break;
-      default:
-        onNavigate('dashboard', 'dashboard-home');
-        break;
-    }
+    const targetPath = item.match_type === 'replacement'
+      ? `${routes[item.match_type]}?q=${encodeURIComponent(item.display_text)}`
+      : routes[item.match_type];
+    onNavigate(targetPath, {
+      globalSearch: {
+        kind: item.match_type,
+        recordId: item.record_id,
+        query: item.display_text
+      }
+    });
   };
 
   return (
@@ -114,11 +144,11 @@ export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }:
             autoFocus
             value={query}
             onChange={(e) => handleSearch(e.target.value)}
-            placeholder={lang === 'ar' ? 'بحث شامل (سيريال SLP، أمر ORD، دفعة BAT، اسم عميل، تذكرة CS)...' : 'Global Search (Serial SLP, Order ORD, Batch BAT, Customer name, Service case)...'}
+            placeholder={lang === 'ar' ? 'بحث شامل (سيريال SLP، أمر ORD، دفعة BAT، عميل، تذكرة CS، استبدال RPL، مهمة طباعة)...' : 'Global Search (Serial SLP, Order ORD, Batch BAT, Customer, Case, Replacement, Print Job)...'}
             className="w-full bg-transparent outline-none text-sm text-slate-800 placeholder-slate-400 font-medium"
           />
           {query && (
-            <button onClick={() => { setQuery(''); setResults([]); }} className="p-1 hover:bg-slate-200 rounded-lg text-slate-400">
+            <button onClick={handleClearSearch} className="p-1 hover:bg-slate-200 rounded-lg text-slate-400">
               <X className="w-4 h-4" />
             </button>
           )}
@@ -135,7 +165,11 @@ export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }:
             </div>
           )}
 
-          {!loading && query && results.length === 0 && (
+          {!loading && searchError && (
+            <div role="alert" className="p-6 text-center text-xs text-rose-600">{searchError}</div>
+          )}
+
+          {!loading && query && !searchError && results.length === 0 && (
             <div className="p-8 text-center text-xs text-slate-400">
               {lang === 'ar' ? 'لم يتم العثور على مطابقات في النظام.' : 'No matching master records found.'}
             </div>
@@ -150,7 +184,10 @@ export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }:
 
           {!loading && results.map((item, idx) => (
             <div
-              key={idx}
+              key={`${item.match_type}:${item.record_id}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => event.key === 'Enter' && handleSelectResult(item)}
               onClick={() => handleSelectResult(item)}
               className="p-3 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors flex items-center justify-between border border-transparent hover:border-slate-200 mb-1"
             >
@@ -163,7 +200,11 @@ export default function GlobalSearchModal({ isOpen, onClose, lang, onNavigate }:
                     {item.display_text}
                   </h4>
                   <p className="text-[10px] text-slate-500 capitalize">
-                    {item.match_type.replace('_', ' ')}
+                    {lang === 'ar' ? ({
+                      customer: 'عميل', serial: 'رقم تسلسلي', service_case: 'حالة خدمة',
+                      warranty: 'ضمان', order: 'أمر إنتاج', batch: 'دفعة',
+                      replacement: 'طلب استبدال', print_job: 'مهمة طباعة'
+                    } as Record<SearchResult['match_type'], string>)[item.match_type] : item.match_type.replace('_', ' ')}
                   </p>
                 </div>
               </div>

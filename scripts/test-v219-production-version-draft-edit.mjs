@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const view = fs.readFileSync('src/components/ManufacturingEngineeringView.tsx', 'utf8');
+const api = fs.readFileSync('src/api/manufacturingEngineeringApi.ts', 'utf8');
+const migration = fs.readFileSync('supabase/proposed-migrations/20261208_036_production_version_draft_edit_guard_REVIEW_ONLY.sql', 'utf8');
+const verification = fs.readFileSync('supabase/verification/20261208_036_production_version_draft_edit_guard_READ_ONLY.sql', 'utf8');
+for (const token of ['editingProductionVersionId', 'saveProductionVersionDraft', 'تعديل المسودة', 'Edit draft', 'حفظ التعديلات', 'UPDATE_PRODUCTION_VERSION_DRAFT']) assert.ok(view.includes(token), `Missing draft edit UI behavior: ${token}`);
+assert.match(api, /updateProductionVersionDraft[\s\S]*?rpc\('sleepee_v36_update_production_version_draft'/, 'API must use the privileged draft-only RPC, not direct table updates');
+for (const token of ['sleepee_v36_update_production_version_draft', 'PRODUCTION_VERSION_EDIT_DRAFT_ONLY', 'PRODUCTION_VERSION_BOM_NOT_APPROVED_FOR_MODEL', 'PRODUCTION_VERSION_ROUTING_NOT_APPROVED_FOR_MODEL', 'PRODUCTION_VERSION_DESIGN_NOT_APPROVED_FOR_MODEL', 'UPDATE_DRAFT']) assert.ok(migration.includes(token), `Missing database guard: ${token}`);
+assert.match(verification, /SELECT/i);
+assert.doesNotMatch(verification, /\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+)/i);
+console.log('PASS: v2.1.9 draft-only Production Version editing, same-model approved-reference checks, and read-only verification.');

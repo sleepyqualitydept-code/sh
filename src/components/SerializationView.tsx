@@ -47,6 +47,14 @@ export default function SerializationView({
   const [selectedBatchId, setSelectedBatchId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedSerialId, setSelectedSerialId] = useState<string>('');
+  useEffect(() => {
+    const state = location.state as { globalSearch?: { kind?: string; recordId?: string; query?: string } } | null;
+    const seed = state?.globalSearch;
+    if (!seed || seed.kind !== 'serial') return;
+    if (seed.query) setSearchQuery(seed.query);
+    if (seed.recordId) setSelectedSerialId(seed.recordId);
+  }, [location.key, location.state]);
+
   const [serialDetails, setSerialDetails] = useState<any>(null);
   const [loadingHistory, setLoadingHistory] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);

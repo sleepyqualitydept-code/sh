@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/proposed-migrations/20261207_027_production_rework_execution_qc_REVIEW_ONLY.sql','utf8');
+const api=fs.readFileSync('src/api/productionExecutionApi.ts','utf8');
+const ui=fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx','utf8');
+assert.match(migration,/REFERENCES public\.production_defect_dispositions\(id\) ON DELETE RESTRICT/);
+assert.match(migration,/event_type IN \('executed','qc_accepted','qc_rejected'\)/);
+assert.match(migration,/PRODUCTION_REWORK_EXCEEDS_DISPOSITION_QUANTITY/);
+assert.match(migration,/PRODUCTION_REWORK_QC_EXCEEDS_EXECUTED_UNINSPECTED_QUANTITY/);
+assert.match(migration,/FOR UPDATE/);
+assert.match(migration,/get_current_user_role\(\) NOT IN \('Administrator','Production Manager'\)/);
+assert.match(migration,/PRODUCTION_REWORK_EVENT_IMMUTABLE/);
+assert.match(api,/sleepee_v30_record_rework_execution/);
+assert.match(api,/sleepee_v30_record_rework_qc/);
+assert.match(ui,/تنفيذ إعادة التشغيل وفحص الجودة/);
+assert.match(ui,/يلزم ترحيل صريح للإنتاج الجيد/);
+console.log('PASS: rework execution is disposition-scoped, quantity-capped, row-locked, append-only and audited; QC can inspect only executed/uninspected quantities and does not auto-post good output or serials.');

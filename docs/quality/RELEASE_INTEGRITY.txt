@@ -1,3 +1,17 @@
-Authoritative reference: docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md
-SHA-256: 42760475c3b7e3058f33fcc0539abacd05aef0c6826c947ba5fd960c1caeb36f
-This hash records the delivered file. It does not prove source provenance by itself.
+Current candidate: 1.11.4-integration-candidate (unified integration candidate; not production-ready; not live-verified).
+Source baseline: existing Sleepee v1.11.1 candidate with verification and continuity hardening through v1.11.4.
+Proposed SQL migrations 001–018 are REVIEW_ONLY; none are certified as deployed by this package.
+
+Canonical SSoT SHA-256: 42760475c3b7e3058f33fcc0539abacd05aef0c6826c947ba5fd960c1caeb36f (unchanged).
+
+v1.11.4 adds a consolidated local verification command (npm run verify:all), a persistent project continuity/handoff protocol, and an audit/remaining register. It does not claim new live integrations or close owner-dependent policy/engineering decisions.
+
+Inherited v1.11.1 includes role-scoped global search/deep links, recipient-scoped notifications, dashboard KPIs/actions, server-enforced service-case transitions, Customer Service 360 case lists and private attachment links, and role-gated replacement/print reports with CSV/XLSX/JSON exports.
+
+Inherited through v1.10: 2D layer editor with gated schematic 3D preview; planning-only cost estimates; unapproved SAP candidate review; OOXML XLSX; source staging; MRP, procurement, inventory, planning, production orders/batches/serials, warranty portal and reservation controls.
+
+Source review: 251 raw-material records; 1,260 BOM rows; 959 candidate SAP mappings unapproved; 301 unresolved BOM rows across 84 component codes; 37 BOM and 40 Routing review statuses. Engineering conflicts, department time splits, machine/table distribution and rates remain unresolved.
+
+Local verification: ten local scripts passed individually on the v1.11.1 source baseline. The v1.11.4 unified runner passes 10/10 local checks on this package. `npm ci` timed out in this preparation environment; TypeScript typecheck and Vite build remain NOT VERIFIED. SQL execution, Supabase Auth/RLS/Storage/Realtime, Staging, Zebra physical print, camera/microphone hardware, external messaging providers and Office desktop opening are NOT VERIFIED.
+
+No live Supabase SQL execution, GitHub upload or Google AI Studio synchronization was performed.

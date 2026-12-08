@@ -1,0 +1,31 @@
+SLEEPEE v1.9.0 INTEGRATION CANDIDATE — FILE MANIFEST
+Package version: 1.9.0-integration-candidate
+
+CORE APP
+- React + TypeScript + Vite + Supabase application under src/.
+- Public warranty search page `/verify` using approved privacy-safe public RPC.
+- Planning, procurement, MRP, scenario analysis, inventory execution/counting, engineering version governance, serials, customer service, reports and printing surfaces.
+
+V1.9.0 ADDITIONS
+- `supabase/proposed-migrations/20261207_015_auto_release_cancelled_order_reservations_v1_9_REVIEW_ONLY.sql`
+- `supabase/operations/20261207_015_auto_release_cancelled_order_reservations_preflight_READ_ONLY.sql`
+- `supabase/verification/20261207_015_auto_release_cancelled_order_reservations_verify_REVIEW_ONLY.sql`
+- `supabase/operations/20261207_015_auto_release_cancelled_order_reservations_rollback_FUNCTION_ONLY_REVIEW_ONLY.sql`
+- Automatic release of unissued reservations after order cancellation and plan-line hold/cancel.
+- Guarded plan-line hold/cancel/resume user flow; explicit re-reservation after resume.
+- Reservation RPC locks parent order/plan line; plan-to-order RPC locks the plan header/lines to prevent concurrent duplication and state-transition races.
+- Plan lines already linked to a production order can only be managed through the production-order lifecycle.
+- Dashboard status/date fixes, PII-safe CSV filters and browser print/PDF support.
+- `scripts/test-source-syntax.mjs`, `scripts/test-operational-guardrails.mjs` and CI integration.
+
+DATABASE
+All proposed migrations 001–015 are REVIEW_ONLY. No files under `supabase/migrations/` are added, so no automatic deployment is triggered. SQL includes explicit preflight/verification/rollback artifacts where defined.
+
+SOURCE DATA
+Source workbook staging files are retained under `supabase/seeds/source_import_staging/`; no unresolved BOM/material/routing row is promoted to operational master tables.
+
+VERIFICATION
+`verify-release`, `test:labels`, `test:source-syntax`, and `test:operational-guardrails` pass (21 checks) in the preparation environment. `npm ci` timed out; TypeScript typecheck and Vite build are unverified. No live Supabase or physical Zebra hardware tests.
+
+CURRENT GAPS
+Refer to `docs/quality/V1_9_0_SCOPE_AND_REMAINING_REGISTER_AR.md`.

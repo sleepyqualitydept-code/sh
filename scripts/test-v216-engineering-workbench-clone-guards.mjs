@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const api = fs.readFileSync('src/api/manufacturingEngineeringApi.ts', 'utf8');
+const view = fs.readFileSync('src/components/ManufacturingEngineeringView.tsx', 'utf8');
+const migration = fs.readFileSync('supabase/proposed-migrations/20261208_035_engineering_draft_mutation_guards_REVIEW_ONLY.sql', 'utf8');
+const preflight = fs.readFileSync('supabase/operations/20261208_035_engineering_draft_mutation_guards_PREFLIGHT_READ_ONLY.sql', 'utf8');
+const verification = fs.readFileSync('supabase/verification/20261208_035_engineering_draft_mutation_guards_READ_ONLY.sql', 'utf8');
+for (const token of ['cloneBomToDraft', 'cloneRoutingToDraft', "status: 'draft'", 'copiedCount']) assert.ok(api.includes(token), `API clone contract missing ${token}`);
+for (const token of ['cloneSelectedBom', 'cloneSelectedRouting', 'Copy settings to new draft', 'نسخ الإعدادات لمسودة جديدة']) assert.ok(view.includes(token), `Workbench clone action missing ${token}`);
+for (const token of ['product_bom_components', 'manufacturing_routing_steps', "IS DISTINCT FROM 'draft'", 'SLEEPEE_ENGINEERING_VERSION_IMMUTABLE']) assert.ok(migration.includes(token), `Database guard missing ${token}`);
+assert.match(preflight, /SELECT/i); assert.doesNotMatch(preflight, /\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE|DROP)\b/i);
+assert.match(verification, /pg_trigger/); assert.doesNotMatch(verification, /\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE|DROP)\b/i);
+console.log('PASS: v2.1.6 BOM/Routing copy-to-draft workbench actions and database draft-only mutation guard contracts.');

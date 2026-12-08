@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { parseCsv } from './lib/csv.mjs';
+const migration = fs.readFileSync('supabase/proposed-migrations/20261208_034_engineering_review_approval_ledger_REVIEW_ONLY.sql','utf8');
+const preflight = fs.readFileSync('supabase/operations/20261208_034_engineering_review_approval_ledger_PREFLIGHT_READ_ONLY.sql','utf8');
+const verify = fs.readFileSync('supabase/verification/20261208_034_engineering_review_approval_ledger_READ_ONLY.sql','utf8');
+const api = fs.readFileSync('src/api/engineeringReviewApi.ts','utf8');
+const queue = parseCsv(fs.readFileSync('artifacts/source-data-audit/engineering-review-queue.csv','utf8'));
+assert.equal(queue.length,393);
+for (const token of ['engineering_review_queue','engineering_review_decision_events','auth.uid()','public.get_current_user_role()','SECURITY DEFINER','ENGINEERING_REVIEW_EVENT_IMMUTABLE','BEFORE UPDATE OR DELETE','GRANT EXECUTE','ON CONFLICT (review_id) DO NOTHING','SLEEPEE_V034_PREFLIGHT_FAILED','to_regprocedure(\'public.get_current_user_role()\')']) assert.ok(migration.includes(token), `migration missing ${token}`);
+assert.match(migration,/v_role NOT IN \('Administrator','Production Manager'\)/);
+assert.match(migration,/reviewer_user_id uuid NOT NULL REFERENCES auth\.users\(id\)/);
+assert.match(migration,/p_decision = 'APPROVE_SOURCE_VALUE'/);
+assert.ok(preflight.includes('READ ONLY'));
+assert.ok(verify.includes('count(*) = 393'));
+assert.ok(api.includes('sleepee_v034_record_engineering_review_decision'));
+assert.ok(api.includes('reviewer_user_id'));
+console.log('PASS: v2.1.4 engineering review ledger contract, identity binding, immutable events, role gate, 393 source IDs and typed RPC client.');

@@ -35,7 +35,7 @@ export const batchesApi = {
           id,
           production_order_line_id,
           quantity,
-          production_order_lines (id, model_id, brand_id, category_id, quantity, width_cm, length_cm, height_cm)
+          production_order_lines (id, model_id, brand_id, category_id, quantity, width_cm, length_cm, height_cm, production_version_id)
         ),
         production_orders (
           id,
@@ -75,7 +75,7 @@ export const batchesApi = {
           id,
           production_order_line_id,
           quantity,
-          production_order_lines (id, model_id, brand_id, category_id, quantity, width_cm, length_cm, height_cm)
+          production_order_lines (id, model_id, brand_id, category_id, quantity, width_cm, length_cm, height_cm, production_version_id)
         ),
         production_orders (
           id,

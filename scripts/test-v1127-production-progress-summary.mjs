@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const ui = fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx', 'utf8');
+const api = fs.readFileSync('src/api/productionExecutionApi.ts', 'utf8');
+assert.match(ui, /stageSummary/);
+for (const field of ['processed', 'good', 'defect', 'rework', 'allocated']) assert.match(ui, new RegExp(`${field}:`));
+assert.match(ui, /Batch progress by routing stage/);
+assert.match(ui, /قد تمثل القطع نفسها عبر مراحل مختلفة/);
+assert.match(ui, /row\.step\?\.operation_name_ar/);
+assert.match(ui, /getBatchLineEvents/);
+assert.match(api, /production_stage_events/);
+console.log('PASS: batch-level stage progress summary is derived from persisted events, separated by batch allocation and routing step, and explicitly avoids cross-stage double-count interpretation.');

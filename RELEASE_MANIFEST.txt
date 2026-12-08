@@ -1,11 +1,15 @@
-Sleepee Manufacturing, Warranty & Customer Service Platform
-Release: 1.7.0-rc.2 — FINAL CONSOLIDATED SOURCE CANDIDATE (NOT LIVE-VERIFIED / NOT PRODUCTION-READY)
-Stack: React + TypeScript + Vite + Supabase only; no Firebase.
-Canonical reference: docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md — preserved unchanged.
-Package: package.json + package-lock.json are both included; root package version and lockfile root version are aligned at 1.7.0-rc.2.
-Source updates: atomic production-order creation; partial batch allocations; multi-model serial generation; derived partial/completed order status; sale-gated warranty activation; guarded print status; profile RLS scope narrowed; global search production scopes narrowed; print metadata normalized to JSONB; guarded Realtime publication migration added.
-Database: four SQL proposals stay under supabase/proposed-migrations with REVIEW_ONLY naming. Do not move them to supabase/migrations or execute on Production.
-Verification: node scripts/verify-release.mjs PASS (19 checks); dependency closure PASS (135 package paths). npm ci did not complete in this environment; label tests, typecheck and build were not verified here. GitHub Actions must run after upload.
-Not live-verified: PostgreSQL deployment, Auth/RLS, RPC, Storage, Realtime, transaction concurrency, external invoice/OTP providers, replacement policy, or physical Zebra ZD220 output.
-No environment secrets, node_modules or dist are included.
-Decision: upload candidate for GitHub CI and subsequent Google AI Studio import; do not describe as Production-Ready until live database and physical integration gates pass.
+SLEEPEE v2.2.1 MACHINE / ROUTING / ENGINEERING CHANGE CANDIDATE
+Package version: 2.2.1-machine-routing-change-snapshot-candidate
+Base: SLEEPEE_v2.2.0_PHASE1_ENGINEERING_REVIEW_CANDIDATE
+Changes: machine master, machine capabilities and source-backed capacity rates, shifts and downtime, machine-aware routing, alternative machine options, immutable Production Version engineering snapshots, controlled Engineering Change workflow, migration 037 and updated release documentation.
+
+VERIFIED LOCAL CHECKS (2026-12-08):
+- npm.cmd ci --no-audit --no-fund: PASS (71 packages installed)
+- npm.cmd run typecheck: PASS (tsc --noEmit; no errors)
+- npm.cmd run build: PASS (Vite 8.4.1; 1801 modules transformed; dist generated)
+- Existing local verification: verify:all 57/57 PASS; verify:release PASS; source syntax 73 files / 0 errors; migration pairing 37/37; v2.2.1 controls 49 assertions PASS.
+- Build warnings remain: large JS chunk (>500 kB) and ineffective dynamic imports for modules also statically imported. Build succeeded; warnings are not certified as resolved.
+
+STATUS: CANDIDATE_REVIEW_ONLY — NOT PRODUCTION-CERTIFIED.
+EXTERNAL EXECUTION: Migrations 001-037 NOT APPLIED; PostgreSQL parser/execution NOT RUN; Supabase Staging/live RLS/Auth/Storage/Realtime NOT VERIFIED; factory engineering sign-off outstanding; physical printer/device operation NOT VERIFIED; GitHub push and Google AI Studio sync NOT PERFORMED.
+SAFETY: All proposed migrations remain REVIEW_ONLY. Do not apply to Production. Do not commit real .env or credentials; only .env.example is included.

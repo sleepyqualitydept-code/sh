@@ -1,29 +1,27 @@
-# Sleepee v1.7.0-rc.2 — الحزمة الموحدة
+# Sleepee v2.2.1 — Machine / Routing / Engineering Change Candidate
 
-**التصنيف:** مرشح مصدر موحد للرفع إلى GitHub وGoogle AI Studio والمراجعة قبل ربط قاعدة البيانات. ليس اعتماد تشغيل Production.
+هذه نسخة مصدر كاملة مبنية على `SLEEPEE_v2.2.0_PHASE1_ENGINEERING_REVIEW_CANDIDATE`، وتضيف إدارة الماكينات والقدرات والورديات والتوقفات والبدائل، وربط الماكينة بمراحل Routing، ولقطات هندسية ثابتة، ودورة Engineering Change.
 
-## محتويات الحزمة
-- مصدر React + TypeScript + Vite وواجهات Supabase.
-- `package.json` و`package-lock.json` متوافقان بالإصدار نفسه، وملف القفل موجود داخل الأرشيف.
-- مرجع SSoT الأصلي وملحق توضيحات المالك وسجلات المتطلبات.
-- SQL المقترح 001–004 تحت `supabase/proposed-migrations/` وكلها `REVIEW_ONLY`.
-- استعلامات تحقق للقراءة فقط تحت `supabase/verification/`.
+## التشغيل المحلي
+1. فك الضغط.
+2. استخدم Node.js 22 أو أحدث وnpm 10 أو أحدث.
+3. انسخ `.env.example` إلى إعدادات بيئة محلية وأدخل `VITE_SUPABASE_URL` و`VITE_SUPABASE_ANON_KEY` من مشروع Supabase الصحيح. لا تضع الأسرار داخل الحزمة.
+4. نفذ `npm ci`.
+5. نفذ `npm run verify:all`.
+6. نفذ `npm run typecheck` ثم `npm run build` بعد اكتمال تثبيت الاعتماديات.
+7. راجع `PHASE1_STATUS_AR.md` و`docs/quality/SLEEPEE_V2_2_1_COMPLETE_AUDIT_AR.md` قبل أي نشر.
 
-## الرفع إلى GitHub
-1. احتفظ بنسخة احتياطية من المستودع الحالي.
-2. فك الأرشيف في مجلد مستقل، ثم ارفع محتوياته إلى المستودع والفرع المطلوبين مع الحفاظ على المسارات.
-3. استخدم `package.json` و`package-lock.json` الموجودين في الحزمة معًا؛ لا تستبدل أحدهما دون الآخر.
-4. لا ترفع `.env.local` أو `node_modules` أو `dist`.
-5. شغّل GitHub Actions وتأكد من نجاح التثبيت والاختبارات والبناء قبل رفع المصدر إلى Google AI Studio.
+## قاعدة البيانات
+- ملفات `supabase/proposed-migrations` و`supabase/verification` و`supabase/operations` للمراجعة فقط.
+- Migration 037 تضيف machine-aware routing وEngineering Change ولقطات Production Version الثابتة.
+- لا تنقل ملفات `REVIEW_ONLY` إلى مجلد نشر تلقائي ولا تطبقها على Production. ابدأ بنسخة Staging ونسخة احتياطية قابلة للاستعادة.
 
-## التعديلات الفنية في rc.2
-- فصل بيانات مهمة الطباعة في عمود JSONB باسم `job_metadata` بدل تخزينها داخل `printer_name`، مع قراءة متوافقة للسجلات القديمة.
-- تضييق ظهور ملفات المستخدمين إلى المستخدم نفسه وAdministrator.
-- قصر نتائج البحث عن أوامر الإنتاج والدفعات على أدوار الإنتاج والطباعة.
-- إضافة ترحيل مقترح مشروط لضم جداول Realtime المستخدمة فعليًا في التطبيق.
+## الحالة
+- 57/57 فحصًا محليًا ناجحًا.
+- 73 ملف مصدر اجتاز فحص الصياغة.
+- 37/37 Migration/Verification pairing.
+- `npm ci` تعذر في بيئة الإنشاء بسبب `EAI_AGAIN` إلى npm registry؛ لذلك TypeScript وVite Build غير متحققين.
+- Supabase live وRLS/Auth/Storage/Realtime والطباعة والأجهزة لم تختبر فعليًا.
+- بيانات المصنع و393 قرار مراجعة ما زالت تحتاج اعتمادًا بشريًا؛ لم تُخترع أي قيم.
 
-## قاعدة Supabase
-لا تنفذ أي ملف SQL الآن. يجب أولًا فحص مخطط المشروع الحي والامتيازات والسياسات والحاويات والـpublication، ثم نسخة احتياطية وتجربة على بيئة اختبار وموافقة صريحة. لا تنقل ملفات `REVIEW_ONLY` إلى `supabase/migrations`.
-
-## الحدود المتبقية
-لا يوجد تحقق OTP خارجي مهيأ، ولا سياسة استبدال نهائية معتمدة في ملفات المصدر، ولا تنفيذ Zebra فعلي تم اختباره. تنفيذ الطباعة يظل مغلقًا حتى نجاح تكامل واختبار مادي. بيانات BOM وRouting لا تُملأ افتراضيًا ولا تعتمد قبل استيراد مصادر المصنع ومراجعتها.
+هذه Candidate للمراجعة وليست شهادة تشغيل إنتاجي.

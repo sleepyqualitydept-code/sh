@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 
 import { supabase, isSupabaseConfigured } from './lib/supabase.ts';
+import { AuthProvider } from './context/AuthContext.tsx';
 import { useAuth } from './context/AuthContext.tsx';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
 import DatabaseNotDeployedScreen from './components/DatabaseNotDeployedScreen.tsx';
@@ -86,9 +87,12 @@ import MasterDataView from './components/MasterDataView.tsx';
 import SerializationView from './components/SerializationView.tsx';
 import PublicPortalView from './components/PublicPortalView.tsx';
 import GlobalSearchModal from './components/GlobalSearchModal.tsx';
+import NotificationsBell from './components/NotificationsBell.tsx';
 import LabelDesignerView from './components/LabelDesignerView.tsx';
 import ManufacturingEngineeringView from './components/ManufacturingEngineeringView.tsx';
 import ProductionWizardView from './components/ProductionWizardView.tsx';
+import SupplyChainPlanningView from './components/SupplyChainPlanningView.tsx';
+import EngineeringReviewView from './components/EngineeringReviewView.tsx';
 
 function AppContent() {
   const { user, session, loading: authLoading, dbHealth, signIn, signUp, signOut, checkHealth } = useAuth();
@@ -278,20 +282,48 @@ function AppContent() {
   };
 
   const handleAddCase = async (caseData: Omit<ServiceCase, 'id' | 'createdAt' | 'timeline'>) => {
-    const newCase = await serviceCasesApi.insert(caseData);
-    const updatedCases = await serviceCasesApi.getAll();
-    setCases(updatedCases);
+    const newCase = await serviceCasesApi.insert(caseData) as ServiceCase;
+    setCases((previous) => [newCase, ...previous.filter((item) => item.id !== newCase.id)]);
+    try {
+      const updatedCases = await serviceCasesApi.getAll();
+      setCases(updatedCases);
+    } catch (refreshError) {
+      // RPC creation already committed; retain the returned local row to avoid duplicate retries.
+      console.warn('[SERVICE CASE] Created; list refresh will retry on the next data refresh.', refreshError);
+    }
   };
 
   const handleAddTimelineNote = async (caseId: string, note: string) => {
-    await serviceCasesApi.insertTimelineNote({ case_id: caseId, note });
-    const updatedCases = await serviceCasesApi.getAll();
-    setCases(updatedCases);
+    const noteId = await serviceCasesApi.insertTimelineNote({ case_id: caseId, note });
+    const timestamp = new Date().toISOString();
+    const actor = user?.fullName || user?.email || 'System';
+    setCases((previous) => previous.map((item) => item.id === caseId ? {
+      ...item, timeline: [...(item.timeline || []), { id: String(noteId || `local-${timestamp}`), note, actor, timestamp }]
+    } : item));
+    try {
+      const updatedCases = await serviceCasesApi.getAll();
+      setCases(updatedCases);
+    } catch (refreshError) {
+      // The note RPC succeeded. Keep the local event rather than prompting a duplicate submission.
+      console.warn('[SERVICE CASE NOTE] Saved; list refresh failed.', refreshError);
+    }
   };
 
   const handleUpdateCaseStatus = async (caseId: string, status: ServiceCase['status']) => {
     await serviceCasesApi.updateStatus(caseId, status);
-    setCases(prev => prev.map(c => c.id === caseId ? { ...c, status } : c));
+    const timestamp = new Date().toISOString();
+    const actor = user?.fullName || user?.email || 'System';
+    setCases((previous) => previous.map((item) => item.id === caseId ? {
+      ...item, status, timeline: [...(item.timeline || []), { id: `status-${caseId}-${timestamp}`, note: `تغيير حالة التذكرة إلى: ${status}`, actor, timestamp }]
+    } : item));
+    // Reload the server-authored timeline note and audit-backed state after the RPC commits.
+    try {
+      const updatedCases = await serviceCasesApi.getAll();
+      setCases(updatedCases);
+    } catch (refreshError) {
+      // The status RPC succeeded; keep the committed state visible and avoid a false failure message.
+      console.warn('[SERVICE CASE STATUS] Updated; list refresh failed.', refreshError);
+    }
   };
 
   const handleAddReplacement = async (repData: Omit<ReplacementCase, 'id' | 'createdAt'>) => {
@@ -380,7 +412,7 @@ function AppContent() {
     return <DatabaseNotDeployedScreen health={dbHealth} onRetry={checkHealth} />;
   }
 
-  if (!user && window.location.pathname !== '/verify') {
+  if (!user) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-sans dir-rtl" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-8 space-y-6">
@@ -495,8 +527,9 @@ function AppContent() {
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         lang={lang}
-        onNavigate={(tab) => {
-          navigate(`/${tab}`);
+        currentRole={user?.role || 'Unassigned'}
+        onNavigate={(path, state) => {
+          navigate(path, state ? { state } : undefined);
         }}
       />
 
@@ -527,6 +560,8 @@ function AppContent() {
               ⌘K
             </kbd>
           </button>
+
+          <NotificationsBell userId={user?.id || null} lang={lang} />
 
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
@@ -583,7 +618,7 @@ function AppContent() {
               
               <Route path="/dashboard/*" element={
                 <ProtectedRoute allowedRoles={['Administrator', 'Production Manager', 'Production Operator', 'Printing Operator', 'Customer Service User', 'Warranty Manager', 'Read Only User']}>
-                  <DashboardView orders={orders} serials={serials} cases={cases} replacements={replacements} lang={lang} onNavigateTo={(t) => navigate(`/${t}`)} />
+                  <DashboardView orders={orders} serials={serials} cases={cases} replacements={replacements} lang={lang} currentRole={user?.role || 'Unassigned'} userId={user?.id || null} onNavigateTo={(target) => navigate(target.startsWith('/') ? target : `/${target}`)} />
                 </ProtectedRoute>
               } />
 
@@ -596,6 +631,18 @@ function AppContent() {
               <Route path="/manufacturing-engineering/*" element={
                 <ProtectedRoute allowedRoles={['Administrator', 'Production Manager']}>
                   <ManufacturingEngineeringView models={models} brands={brands} currentRole={user?.role || 'Unassigned'} lang={lang} onLogAudit={logAudit} />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/supply-chain/*" element={
+                <ProtectedRoute allowedRoles={['Administrator', 'Production Manager']}>
+                  <SupplyChainPlanningView lang={lang} currentRole={user?.role || 'Unassigned'} />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/engineering-review" element={
+                <ProtectedRoute allowedRoles={['Administrator', 'Production Manager', 'Read Only User']}>
+                  <EngineeringReviewView lang={lang} currentRole={user?.role || 'Unassigned'} />
                 </ProtectedRoute>
               } />
 
@@ -672,8 +719,8 @@ function AppContent() {
               } />
 
               <Route path="/reports/*" element={
-                <ProtectedRoute allowedRoles={['Administrator', 'Production Manager', 'Customer Service User', 'Warranty Manager', 'Read Only User']}>
-                  <ReportsView orders={orders} serials={serials} cases={cases} brands={brands} models={models} lang={lang} />
+                <ProtectedRoute allowedRoles={['Administrator', 'Production Manager', 'Printing Operator', 'Customer Service User', 'Warranty Manager', 'Read Only User']}>
+                  <ReportsView orders={orders} serials={serials} cases={cases} replacements={replacements} currentRole={user?.role || 'Unassigned'} brands={brands} models={models} lang={lang} />
                 </ProtectedRoute>
               } />
 
@@ -689,7 +736,6 @@ function AppContent() {
                 </ProtectedRoute>
               } />
 
-              <Route path="/verify/*" element={<PublicPortalView lang={lang} />} />
             </Routes>
           </div>
         </main>
@@ -720,12 +766,33 @@ function AppContent() {
   );
 }
 
-export default function App() {
+function AppRouterContent() {
+  const location = useLocation();
+  const [publicLanguage, setPublicLanguage] = useState<Language>('ar');
+
+  // Public warranty lookup is mounted outside AuthProvider. It does not initialize
+  // employee sessions, query profiles, or run the internal database health check.
+  if (location.pathname.startsWith('/verify')) {
+    return (
+      <ErrorBoundary>
+        <PublicPortalView lang={publicLanguage} onLanguageChange={setPublicLanguage} />
+      </ErrorBoundary>
+    );
+  }
+
   return (
-    <BrowserRouter>
+    <AuthProvider>
       <ErrorBoundary>
         <AppContent />
       </ErrorBoundary>
+    </AuthProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRouterContent />
     </BrowserRouter>
   );
 }

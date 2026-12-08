@@ -30,6 +30,8 @@ import {
   ZoomOut,
   Maximize2,
   RotateCcw,
+  Undo2,
+  Redo2,
   Grid,
   AlignLeft,
   AlignCenter,
@@ -157,6 +159,8 @@ export default function LabelDesignerView({
   const isResizingRef = useRef<boolean>(false);
   const resizeHandleRef = useRef<ResizeHandle | null>(null);
   const resizeStartRef = useRef<{ clientX: number; clientY: number; elX: number; elY: number; elW: number; elH: number } | null>(null);
+  const [undoStack, setUndoStack] = useState<LabelElement[][]>([]);
+  const [redoStack, setRedoStack] = useState<LabelElement[][]>([]);
 
   // Sub-tabs
   const subTabs = [
@@ -200,6 +204,46 @@ export default function LabelDesignerView({
 
   // Active element in editor
   const activeElement = selectedTemplate?.template_json?.elements?.find(e => e.id === activeElementId) || null;
+
+  const cloneElements = (elements: LabelElement[]) => elements.map(element => ({ ...element }));
+
+  const recordEditorHistory = () => {
+    if (!selectedTemplate) return;
+    const snapshot = cloneElements(selectedTemplate.template_json?.elements || []);
+    setUndoStack(current => [...current.slice(-49), snapshot]);
+    setRedoStack([]);
+  };
+
+  const applyEditorElements = (elements: LabelElement[]) => {
+    if (!selectedTemplate) return;
+    setSelectedTemplate({
+      ...selectedTemplate,
+      template_json: { ...selectedTemplate.template_json, elements: cloneElements(elements) }
+    });
+  };
+
+  const handleUndo = () => {
+    if (!selectedTemplate || undoStack.length === 0) return;
+    const previous = undoStack[undoStack.length - 1];
+    const current = cloneElements(selectedTemplate.template_json?.elements || []);
+    setUndoStack(stack => stack.slice(0, -1));
+    setRedoStack(stack => [...stack.slice(-49), current]);
+    applyEditorElements(previous);
+  };
+
+  const handleRedo = () => {
+    if (!selectedTemplate || redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    const current = cloneElements(selectedTemplate.template_json?.elements || []);
+    setRedoStack(stack => stack.slice(0, -1));
+    setUndoStack(stack => [...stack.slice(-49), current]);
+    applyEditorElements(next);
+  };
+
+  useEffect(() => {
+    setUndoStack([]);
+    setRedoStack([]);
+  }, [selectedTemplate?.id]);
 
   // ==========================================================================
   // REAL DATABASE RECORD RESOLVER (Zero Mock/Fake Data — Canonical Data Flow)
@@ -337,6 +381,7 @@ export default function LabelDesignerView({
     const canvasW = selectedTemplate.label_width;
     const canvasH = selectedTemplate.label_height;
     const currentElements = selectedTemplate.template_json.elements || [];
+    if (!isDraggingRef.current && !isResizingRef.current) recordEditorHistory();
     const updated = currentElements.map((el) => {
       if (el.id !== elementId) return el;
       const merged = { ...el, ...updates };
@@ -347,13 +392,7 @@ export default function LabelDesignerView({
       return { ...merged, x: safeX, y: safeY, width: safeWidth, height: safeHeight };
     });
 
-    setSelectedTemplate({
-      ...selectedTemplate,
-      template_json: {
-        ...selectedTemplate.template_json,
-        elements: updated
-      }
-    });
+    applyEditorElements(updated);
   };
 
   // ==========================================================================
@@ -371,6 +410,7 @@ export default function LabelDesignerView({
     if (!canEdit || !selectedTemplate) return;
     e.stopPropagation();
     setActiveElementId(element.id);
+    recordEditorHistory();
 
     isDraggingRef.current = true;
     dragStartRef.current = {
@@ -421,6 +461,7 @@ export default function LabelDesignerView({
   const handleResizePointerDown = (e: React.PointerEvent, handle: ResizeHandle, element: LabelElement) => {
     if (!canEdit || !selectedTemplate) return;
     e.stopPropagation();
+    recordEditorHistory();
 
     isResizingRef.current = true;
     resizeHandleRef.current = handle;
@@ -544,13 +585,8 @@ export default function LabelDesignerView({
         mapping: mapping || (type === 'brand' || type === 'model' || type === 'serial' || type === 'batch' || type === 'date' || type === 'size' || type === 'warranty' ? (type === 'date' ? 'production_date' : type) : undefined)
       };
 
-      setSelectedTemplate({
-        ...selectedTemplate,
-        template_json: {
-          ...selectedTemplate.template_json,
-          elements: [...(selectedTemplate.template_json.elements || []), newEl]
-        }
-      });
+      recordEditorHistory();
+      applyEditorElements([...(selectedTemplate.template_json.elements || []), newEl]);
       setActiveElementId(newId);
     } catch (err) {
       console.error('[CANVAS DROP ERROR]', err);
@@ -560,8 +596,12 @@ export default function LabelDesignerView({
   // 4. Keyboard Shortcuts for Precision Nudging
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!activeElement || !selectedTemplate || currentSubTab !== 'editor') return;
+      if (!selectedTemplate || currentSubTab !== 'editor') return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
+      const modifier = e.ctrlKey || e.metaKey;
+      if (modifier && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); handleUndo(); return; }
+      if ((modifier && e.key.toLowerCase() === 'z' && e.shiftKey) || (modifier && e.key.toLowerCase() === 'y')) { e.preventDefault(); handleRedo(); return; }
+      if (!activeElement) return;
 
       const step = e.shiftKey ? 5 : 1;
       let newX = activeElement.x;
@@ -595,7 +635,7 @@ export default function LabelDesignerView({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeElement, selectedTemplate, currentSubTab]);
+  }, [activeElement, selectedTemplate, currentSubTab, undoStack, redoStack]);
 
   // Add new element to canvas via button click (FIX 05 - Full Static Toolbox)
   const handleAddElement = (type: LabelElement['type'], mapping?: DynamicFieldSource) => {
@@ -661,13 +701,8 @@ export default function LabelDesignerView({
       mapping: mapping || (type === 'brand' || type === 'model' || type === 'serial' || type === 'batch' || type === 'date' || type === 'size' || type === 'warranty' ? (type === 'date' ? 'production_date' : type) : undefined)
     };
 
-    setSelectedTemplate({
-      ...selectedTemplate,
-      template_json: {
-        ...selectedTemplate.template_json,
-        elements: [...elements, newEl]
-      }
-    });
+    recordEditorHistory();
+    applyEditorElements([...elements, newEl]);
     setActiveElementId(newId);
   };
 
@@ -675,13 +710,8 @@ export default function LabelDesignerView({
   const handleRemoveElement = (elementId: string) => {
     if (!selectedTemplate) return;
     const updated = (selectedTemplate.template_json.elements || []).filter(e => e.id !== elementId);
-    setSelectedTemplate({
-      ...selectedTemplate,
-      template_json: {
-        ...selectedTemplate.template_json,
-        elements: updated
-      }
-    });
+    recordEditorHistory();
+    applyEditorElements(updated);
     if (activeElementId === elementId) setActiveElementId(null);
   };
 
@@ -705,13 +735,8 @@ export default function LabelDesignerView({
       elements.splice(Math.max(0, index - 1), 0, el);
     }
 
-    setSelectedTemplate({
-      ...selectedTemplate,
-      template_json: {
-        ...selectedTemplate.template_json,
-        elements
-      }
-    });
+    recordEditorHistory();
+    applyEditorElements(elements);
   };
 
   // Alignment & Distribution handler (FIX 06 - Layout Tools)
@@ -775,13 +800,8 @@ export default function LabelDesignerView({
       });
     }
 
-    setSelectedTemplate({
-      ...selectedTemplate,
-      template_json: {
-        ...selectedTemplate.template_json,
-        elements
-      }
-    });
+    recordEditorHistory();
+    applyEditorElements(elements);
   };
 
   // Create Template Handler
@@ -1301,6 +1321,18 @@ export default function LabelDesignerView({
             {/* Save & Publish Buttons */}
             {canEdit && selectedTemplate && (
               <div className="flex items-center gap-2">
+                <button
+                  onClick={handleUndo}
+                  disabled={undoStack.length === 0 || actionLoading}
+                  title={lang === 'ar' ? 'تراجع (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
+                  className="px-2.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 disabled:opacity-40 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                ><Undo2 className="w-3.5 h-3.5"/><span>{lang === 'ar' ? 'تراجع' : 'Undo'}</span></button>
+                <button
+                  onClick={handleRedo}
+                  disabled={redoStack.length === 0 || actionLoading}
+                  title={lang === 'ar' ? 'إعادة (Ctrl+Y)' : 'Redo (Ctrl+Y)'}
+                  className="px-2.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 disabled:opacity-40 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                ><Redo2 className="w-3.5 h-3.5"/><span>{lang === 'ar' ? 'إعادة' : 'Redo'}</span></button>
                 <button
                   onClick={() => setIsHistoryModalOpen(true)}
                   className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"

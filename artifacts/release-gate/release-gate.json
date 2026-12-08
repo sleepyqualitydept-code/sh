@@ -1,0 +1,102 @@
+{
+  "project": "Sleepee Manufacturing, Warranty & Customer Service Platform",
+  "version": "2.2.1-machine-routing-change-snapshot-candidate",
+  "generatedAt": "2026-12-08T19:10:01.008Z",
+  "status": "LOCAL_RELEASE_GATES_BLOCKED",
+  "checks": [
+    {
+      "name": "Local regression suite",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Release structure and canonical contracts",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Factory source staging audit",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Engineering review queue integrity",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Engineering review decision controls",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Identity-bound engineering review ledger",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Engineering review workbench UI and navigation",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Engineering editing tools and completeness indicators",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "BOM/Routing engineering detail comparison",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Machine Master, machine-aware Routing, snapshots and Engineering Change",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Migration/verification pairing",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "Source syntax",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "TypeScript typecheck",
+      "status": "FAIL",
+      "exitCode": 2,
+      "signal": null
+    },
+    {
+      "name": "Production build",
+      "status": "FAIL",
+      "exitCode": 127,
+      "signal": null
+    }
+  ],
+  "externalGates": {
+    "supabaseStagingMigrations": "NOT_RUN_REQUIRES_OWNER_ENVIRONMENT",
+    "rlsAuthStorageRealtime": "NOT_RUN_REQUIRES_OWNER_ENVIRONMENT",
+    "sourceStagingStructure": "CHECKED_BY_LOCAL_AUDIT",
+    "sourceEngineeringDataApproval": "BLOCKED_REQUIRES_FACTORY_SIGNOFF_AND_UNRESOLVED_MAPPING_REVIEW",
+    "externalMessagingAndOtp": "NOT_RUN_REQUIRES_PROVIDER_CREDENTIALS",
+    "physicalPrinterScanner": "NOT_RUN_REQUIRES_FACTORY_HARDWARE",
+    "backupRestoreAndLoad": "NOT_RUN_REQUIRES_STAGING_INFRASTRUCTURE",
+    "githubAndGoogleAiStudioSync": "NOT_RUN_OWNER_REQUESTED_NO_EXTERNAL_SYNC_BEFORE_FINAL_APPROVAL"
+  }
+}

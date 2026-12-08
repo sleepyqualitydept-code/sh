@@ -1,0 +1,10 @@
+{
+  "queueRows": 393,
+  "decisionRows": 393,
+  "decidedRows": 0,
+  "pendingRows": 393,
+  "errors": 0,
+  "valid": true,
+  "operationalPromotionPerformed": false,
+  "findings": []
+}

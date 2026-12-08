@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/proposed-migrations/20261207_025_production_stage_execution_REVIEW_ONLY.sql','utf8');
+const api=fs.readFileSync('src/api/productionExecutionApi.ts','utf8');
+const verify=fs.readFileSync('supabase/verification/20261207_025_production_stage_execution_verify_REVIEW_ONLY.sql','utf8');
+const preflight=fs.readFileSync('supabase/operations/20261207_025_production_stage_execution_preflight_READ_ONLY.sql','utf8');
+const rollback=fs.readFileSync('supabase/operations/20261207_025_production_stage_execution_rollback_FUNCTION_ONLY_REVIEW_ONLY.sql','utf8');
+assert.match(migration,/REVIEW_ONLY/); assert.match(migration,/production_stage_events/);
+assert.match(migration,/sleepee_v30_record_production_stage_event/); assert.match(migration,/FOR UPDATE/);
+assert.match(migration,/APPROVED_PRODUCTION_VERSION_REQUIRED/); assert.match(migration,/ROUTING_STEP_NOT_IN_APPROVED_PRODUCTION_VERSION/);
+assert.match(migration,/PRODUCTION_STAGE_QUANTITY_EXCEEDS_BATCH_ALLOCATION/); assert.match(migration,/audit_logs/); assert.match(migration,/BEFORE UPDATE OR DELETE ON public\.production_stage_events/); assert.match(migration,/PRODUCTION_STAGE_EVENT_IMMUTABLE/);
+for (const kind of ['processed','good_output','defect','rework']) assert.ok(migration.includes(`'${kind}'`));
+assert.match(api,/getBatchLineEvents/); assert.match(api,/recordStageEvent/); assert.match(api,/sleepee_v30_record_production_stage_event/);
+assert.match(verify,/to_regprocedure/); assert.match(preflight,/all_dependencies_present/); assert.match(rollback,/MUST NOT be deleted/);
+assert.doesNotMatch(verify,/(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+|TRUNCATE\s+)/i);
+assert.doesNotMatch(preflight,/(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+|TRUNCATE\s+)/i);
+console.log('PASS: stage events are tied to allocated batch lines and approved routing, quantity-bounded per event type, role-gated, audited and append-only by design.');

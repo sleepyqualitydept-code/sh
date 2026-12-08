@@ -1,5 +1,11 @@
 {
-  "name": "Sleepee Manufacturing, Warranty & Customer Service Platform",
-  "description": "Sleepee manufacturing, warranty and customer service platform. React, TypeScript, Vite and Supabase; no AI capability is enabled in this release candidate.",
-  "requestFramePermissions": []
+  "project": "Sleepee Manufacturing, Warranty & Customer Service Platform",
+  "version": "2.1.8-production-version-comparison-candidate",
+  "status": "CANDIDATE_REVIEW_ONLY",
+  "latest_change": "Read-only Production Version comparison across BOM, Routing, CAD, line type, lifecycle status and effectivity; no approval or data mutation",
+  "external_execution": {
+    "supabase_migration": "NOT_APPLIED",
+    "github_push": "NOT_PERFORMED",
+    "google_ai_studio_sync": "NOT_PERFORMED"
+  }
 }

@@ -22,7 +22,7 @@ const ROLE = {
 };
 
 function workspaceForPath(pathname: string): string {
-  if (pathname.startsWith('/master-data') || pathname.startsWith('/manufacturing-engineering') || pathname.startsWith('/production') || pathname.startsWith('/serialization') || pathname.startsWith('/printing') || pathname.startsWith('/label-designer')) return 'manufacturing';
+  if (pathname.startsWith('/master-data') || pathname.startsWith('/manufacturing-engineering') || pathname.startsWith('/engineering-review') || pathname.startsWith('/supply-chain') || pathname.startsWith('/production') || pathname.startsWith('/serialization') || pathname.startsWith('/printing') || pathname.startsWith('/label-designer')) return 'manufacturing';
   if (pathname.startsWith('/warranty') || pathname.startsWith('/customer-service') || pathname.startsWith('/replacement')) return 'customer-experience';
   if (pathname.startsWith('/reports')) return 'reports';
   if (pathname.startsWith('/admin') || pathname.startsWith('/system')) return 'admin';
@@ -41,6 +41,13 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
   const customerOps = [ROLE.admin, ROLE.cs];
   const printOps = [ROLE.admin, ROLE.print, ROLE.pm];
   const printViewRoles = [...printOps, ROLE.read];
+  const reportDefaultPath = userRole === ROLE.print
+    ? '/reports/printing'
+    : userRole === ROLE.cs
+      ? '/reports/service'
+      : userRole === ROLE.warranty || userRole === ROLE.read
+        ? '/reports/warranty'
+        : '/reports/production';
   const workspaceList: Workspace[] = [
     {
       id: 'dashboard', label: t.dashboard, icon: LayoutDashboard, defaultPath: '/dashboard',
@@ -51,6 +58,8 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
       subRoutes: [
         { id: 'master-data', label: lang === 'ar' ? 'بيانات المنتجات الأساسية' : 'Product Master Data', path: '/master-data/categories', roles: [ROLE.admin, ROLE.pm] },
         { id: 'engineering', label: lang === 'ar' ? 'هندسة المنتج وBOM وRouting' : 'Product Engineering · BOM · Routing', path: '/manufacturing-engineering', roles: [ROLE.admin, ROLE.pm] },
+        { id: 'engineering-review', label: lang === 'ar' ? 'مراجعة واعتماد البيانات الهندسية' : 'Engineering Data Review', path: '/engineering-review', roles: [ROLE.admin, ROLE.pm, ROLE.read] },
+        { id: 'supply-chain', label: lang === 'ar' ? 'تخطيط المواد والمخازن والمشتريات' : 'Materials, Warehousing & Procurement', path: '/supply-chain', roles: [ROLE.admin, ROLE.pm] },
         { id: 'quick-wizard', label: lang === 'ar' ? 'معالج الإنتاج السريع' : 'Quick Production Wizard', path: '/production/wizard', roles: orderAuthoringRoles },
         { id: 'planning', label: lang === 'ar' ? 'تخطيط الإنتاج' : 'Production Planning', path: '/production/planning', roles: allOps },
         { id: 'orders', label: lang === 'ar' ? 'أوامر الإنتاج والاعتمادات' : 'Orders & Approvals', path: '/production/orders', roles: allOps },
@@ -70,8 +79,8 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
       ]
     },
     {
-      id: 'reports', label: lang === 'ar' ? 'التقارير والتحليلات' : 'Reports & Analytics', icon: FileBarChart2, defaultPath: '/reports/production',
-      subRoutes: [{ id: 'reports-all', label: lang === 'ar' ? 'تقارير التشغيل والتحليل' : 'Operational Reports', path: '/reports/production', roles: [ROLE.admin, ROLE.pm, ROLE.cs, ROLE.warranty, ROLE.read] }]
+      id: 'reports', label: lang === 'ar' ? 'التقارير والتحليلات' : 'Reports & Analytics', icon: FileBarChart2, defaultPath: reportDefaultPath,
+      subRoutes: [{ id: 'reports-all', label: lang === 'ar' ? 'تقارير التشغيل والتحليل' : 'Operational Reports', path: reportDefaultPath, roles: [ROLE.admin, ROLE.pm, ROLE.print, ROLE.cs, ROLE.warranty, ROLE.read] }]
     },
     {
       id: 'admin', label: t.mod_admin, icon: Settings, defaultPath: '/admin/users',
@@ -95,7 +104,7 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
           <div>
             <h1 className="text-base font-bold text-white tracking-tight leading-none flex items-center gap-1.5">
               <span>{lang === 'ar' ? 'سـلـيـبـي' : 'Sleepee'}</span>
-              <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono rounded">v1.7 RC</span>
+              <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono rounded">v2.1.5 RC</span>
             </h1>
             <span className="text-[10px] text-slate-400 font-medium leading-none block mt-1.5 truncate max-w-[180px]">
               {lang === 'ar' ? 'الشركة العربية لصناعة مراتب السوست والإسفنج' : 'Arabian Spring & Foam Mattresses Mfg. Company LTD'}

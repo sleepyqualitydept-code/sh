@@ -1,0 +1,15 @@
+2026-12-08 local build environment blockers
+
+npm ci:
+- Failed to complete because npm registry DNS resolution returned EAI_AGAIN while fetching @tailwindcss/oxide-wasm32-wasi.
+
+TypeScript:
+- npm run typecheck -> TS2688: Cannot find type definition file for 'vite/client'.
+- Dependencies were not installed; this is an environment dependency failure, not evidence of a source-level type error.
+
+Vite:
+- npm run build -> sh: vite: not found.
+- Dependencies were not installed; production build remains NOT VERIFIED.
+
+External gates not run:
+- No live Supabase database, RLS/Auth/Storage/Realtime, SQL deployment, GitHub push, Google AI Studio sync, factory signoff, physical printer/scanner, backup/restore or load test.

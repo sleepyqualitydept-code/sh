@@ -1,0 +1,10 @@
+﻿sap_material_code,old_material_code,source_english_description,arabic_description_candidate,arabic_name_mapping_status,arabic_name_source,old_code_duplicate_flag,plant,material_type,material_group,base_uom,purchasing_group,mrp_type,last_change
+100000000074,RM-00406,PATCH LABEL - 15-4225A,,no_Arabic_source_value,,no,6F01,Z100,R-BLABEL,PC,MNF,PD,2026-05-10
+100000000076,RM-00408,PATCH LABEL 15-3910,,no_Arabic_source_value,,no,6F01,Z100,R-BLABEL,PC,MNF,PD,2026-05-10
+100000000077,RM-00409,PATCH LABEL 15-4225,,no_Arabic_source_value,,no,6F01,Z100,R-BLABEL,PC,MNF,PD,2026-05-10
+100000000435,RM-1210-1,HARD FELT 200*205 CM-EG,Hard felt 200*205 CM,matched_from_SAP_mapping,6F01 FOR SAP,yes,6F01,Z100,R-BFELT,KG,MNF,PD,2026-05-10
+100000000439,RM-1210-1,SOFT FELT  120*198 CM-EG,Soft Felt  120*198 cm,matched_from_SAP_mapping,6F01 FOR SAP,yes,6F01,Z100,R-BFELT,KG,MNF,PD,2026-05-10
+100000000556,RM-2712-1,TICKING PURPLE-SH-EG,قماشSH   موف  215سم,single_BOM_description_candidate_review,Models BOM.xlsx,no,6F01,Z100,R-BTICKIN,M,MNF,PD,2026-05-10
+100000000557,RM-2712-2,TICKING WHITE-SH-EG,قماشSH   أبيض   215سم,single_BOM_description_candidate_review,Models BOM.xlsx,no,6F01,Z100,R-BTICKIN,M,MNF,PD,2026-05-10
+100000000558,RM-2712-3,TICKING BLUE-SH-EG,,ambiguous_BOM_descriptions,Models BOM.xlsx,no,6F01,Z100,R-BTICKIN,M,MNF,PD,2026-05-10
+100000000559,RM-2712-4,TICKING BLUE-SH-EG,قماشSH   أزرق   215سم,single_BOM_description_candidate_review,Models BOM.xlsx,no,6F01,Z100,R-BTICKIN,M,MNF,PD,2026-05-10

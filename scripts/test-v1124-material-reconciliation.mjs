@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/proposed-migrations/20261207_024_production_material_reconciliation_report_REVIEW_ONLY.sql','utf8');
+const api=fs.readFileSync('src/api/supplyChainApi.ts','utf8');
+const ui=fs.readFileSync('src/components/InventoryOperationsPanel.tsx','utf8');
+const verify=fs.readFileSync('supabase/verification/20261207_024_production_material_reconciliation_report_verify_REVIEW_ONLY.sql','utf8');
+const preflight=fs.readFileSync('supabase/operations/20261207_024_production_material_reconciliation_report_preflight_READ_ONLY.sql','utf8');
+assert.match(migration,/REVIEW_ONLY/);
+assert.match(migration,/sleepee_v29_get_production_material_reconciliation/);
+for (const field of ['planned_qty','reserved_qty','open_qty','issued_qty','waste_qty','return_qty','net_consumed','good_use','variance']) assert.ok(migration.includes(field),`Missing reconciliation metric: ${field}`);
+assert.match(migration,/scrap_percent/); assert.match(migration,/production_order_line_id/); assert.match(migration,/SECURITY DEFINER/); assert.match(migration,/get_current_user_role/);
+assert.match(migration,/REVOKE ALL ON FUNCTION/); assert.match(migration,/GRANT EXECUTE/);
+assert.match(api,/getProductionMaterialReconciliation/); assert.match(api,/sleepee_v29_get_production_material_reconciliation/);
+assert.match(ui,/تسوية استهلاك الخامات حسب أمر الإنتاج/); assert.match(ui,/الاستهلاك الصافي/); assert.match(ui,/UNMAPPED/);
+assert.match(verify,/to_regprocedure/); assert.doesNotMatch(verify,/(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+|TRUNCATE\s+)/i);
+assert.match(preflight,/object_exists/); assert.doesNotMatch(preflight,/(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+|TRUNCATE\s+)/i);
+console.log('PASS: order-line BOM reconciliation reports planned, reserved, issued, waste, returned, net consumption and variance; unmapped BOM components remain visible.');

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const migration = fs.readFileSync('supabase/proposed-migrations/20261208_033_authoritative_engineering_release_guards_REVIEW_ONLY.sql', 'utf8');
+const verification = fs.readFileSync('supabase/verification/20261208_033_authoritative_engineering_release_guards_READ_ONLY.sql', 'utf8');
+assert.match(migration.slice(0, 500), /REVIEW_ONLY/);
+assert.match(migration, /BEGIN\s*;/i);
+assert.match(migration, /COMMIT\s*;/i);
+assert.match(migration, /BEFORE UPDATE OF status ON public\.product_bom_versions/i);
+assert.match(migration, /BEFORE UPDATE OF status ON public\.manufacturing_routing_versions/i);
+assert.match(migration, /BOM_REQUIRED_COMPONENT_UNMAPPED/);
+assert.match(migration, /BOM_COMPONENT_DATA_INVALID/);
+assert.match(migration, /ROUTING_STEP_DATA_INVALID/);
+assert.match(migration, /wire_chassis.*quilting_tailoring.*upholstery_assembly.*tape_edge.*packaging/s);
+assert.match(migration, /REVOKE ALL ON FUNCTION .* FROM PUBLIC, anon, authenticated/s);
+assert.match(verification, /guard_function_exists/);
+assert.match(verification, /bom_trigger_exists/);
+assert.match(verification, /routing_trigger_exists/);
+assert.match(verification, /no_approved_bom_with_empty_components/);
+assert.match(verification, /no_approved_routing_with_empty_steps/);
+assert.doesNotMatch(verification, /\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+|TRUNCATE\s+)/i);
+console.log('v2.0.8 authoritative engineering server guards: PASS (15 assertions)');

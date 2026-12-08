@@ -135,6 +135,15 @@ export default function PrintView({
     loadData();
   }, [location.pathname]);
 
+  // Global-search deep link opens the exact print-job inspection modal after data load.
+  useEffect(() => {
+    const seed = (location.state as any)?.globalSearch;
+    if (!seed || seed.kind !== 'print_job' || !seed.recordId || loading) return;
+    const match = printJobs.find((job) => job.id === seed.recordId);
+    if (match) setSelectedJobDetails(match);
+    else if (printJobs.length > 0) setWarningMsg(lang === 'ar' ? 'مهمة الطباعة التي بحثت عنها لم تعد متاحة أو لا تملك صلاحية عرضها.' : 'The searched print job is unavailable or you no longer have permission to view it.');
+  }, [location.state, loading, printJobs, lang]);
+
   // Eligible serialized/printed batches for new job creation
   const eligibleBatches = batches.filter(b => b.status === 'serialized' || b.status === 'printed');
   const selectedBatchObj = batches.find(b => b.id === selectedBatchId);

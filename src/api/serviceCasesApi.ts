@@ -72,10 +72,16 @@ export const serviceCasesApi = {
     if (error) throw error;
 
     const id = data as string;
-    const rows = await this.getAll();
-    const created = rows.find((row: any) => row.id === id);
-    if (!created) throw new Error('Service case was created but could not be reloaded.');
-    return created;
+    const createdAt = new Date().toISOString();
+    const fallback = {
+      id, caseNumber: '', serialId: serviceCase.serialId, customerId: serviceCase.customerId,
+      type: serviceCase.type, status: 'open', assignee: serviceCase.assignee || '',
+      customerName: serviceCase.customerName || '', customerPhone: serviceCase.customerPhone || '',
+      notes: serviceCase.notes || '', subject: serviceCase.subject || '', createdAt,
+      timeline: [{ id: `pending-${id}`, note: 'تم فتح التذكرة بواسطة المستخدم الحالي.', actor: serviceCase.assignee || 'System', timestamp: createdAt }]
+    };
+    // The RPC is the write boundary. Return a local optimistic row; the caller refreshes separately.
+    return fallback;
   },
 
   async updateStatus(id: string, status: string) {

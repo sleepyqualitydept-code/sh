@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-12-08T19:19:43.152Z",
+  "status": "STRUCTURE_VALID_SOURCE_APPROVAL_BLOCKED",
+  "sourceFiles": {
+    "rawMaterials": {
+      "rows": 251,
+      "sapCodeDuplicates": [],
+      "duplicateOldCodes": [
+        "RM-1210-1"
+      ],
+      "arabicMappingStatuses": {
+        "matched_from_SAP_mapping": 230,
+        "no_Arabic_source_value": 3,
+        "single_BOM_description_candidate_review": 3,
+        "ambiguous_BOM_descriptions": 1,
+        "Arabic_in_material_master": 14
+      },
+      "unresolvedArabicRows": 7
+    },
+    "bomComponents": {
+      "rows": 1260,
+      "mappingStatuses": {
+        "unmapped_requires_review": 301,
+        "unique_sap_candidate": 959
+      },
+      "unmappedRows": 301,
+      "missingComponentCodes": 0,
+      "malformedQuantities": 0,
+      "negativeQuantitiesRequireEngineeringReview": 4
+    },
+    "modelReview": {
+      "rows": 41,
+      "bomOpenRows": 37,
+      "routingOpenRows": 40,
+      "duplicateModelNames": [],
+      "importStatuses": {
+        "draft_only_until_BOM_and_Routing_review": 41
+      }
+    },
+    "operatingTimes": {
+      "rows": 43,
+      "mappingStatuses": {
+        "product_row": 41,
+        "aggregate_total_do_not_import_as_model": 1,
+        "unmapped_source_row_do_not_assign": 1
+      },
+      "nonProductRows": 2,
+      "invalidProductTimes": 0
+    },
+    "modelLayerSpecs": {
+      "rows": 23
+    },
+    "constructionSections": {
+      "rows": 272
+    }
+  },
+  "approvalBlockers": [
+    "301 BOM component rows have no unique SAP material mapping",
+    "4 BOM component rows have negative quantities and require engineering disposition",
+    "37 models have BOM review status other than صحيح",
+    "40 models have Routing review status other than صحيح",
+    "7 raw materials require Arabic description review",
+    "1 old material codes are duplicated and cannot be treated as unique keys",
+    "2 operating-time rows are aggregate/unassigned and must not be imported as models",
+    "CAD construction sections are source descriptions, not approved CAD layers",
+    "Source files remain staging-only; no operational master records are inserted or approved by this audit"
+  ],
+  "safeguards": {
+    "operationalSeedPerformed": false,
+    "engineeringApprovalPerformed": false,
+    "sourceRowsModified": false,
+    "oldMaterialCodeUsedAsUniqueKey": false,
+    "aggregateOperatingTimeDistributedAcrossDepartments": false,
+    "constructionSectionsPromotedToCadLayers": false
+  },
+  "reviewQueue": {
+    "rows": 393,
+    "categories": {
+      "BOM_MATERIAL_MAPPING": 301,
+      "BOM_NEGATIVE_QUANTITY": 4,
+      "MODEL_BOM_REVIEW": 37,
+      "MODEL_ROUTING_REVIEW": 40,
+      "RAW_MATERIAL_ARABIC_NAME": 7,
+      "DUPLICATE_OLD_MATERIAL_CODE": 2,
+      "OPERATING_TIME_MAPPING": 2
+    },
+    "file": "artifacts/source-data-audit/engineering-review-queue.csv",
+    "sourceRowsModified": false
+  }
+}

@@ -1,17 +1,10 @@
-# دليل رفع حزمة Sleepee v1.7.0-rc.2
+# دليل تحديث Sleepee v2.2.1 Candidate
 
-## 1. إعداد نسخة الرفع
-1. احتفظ بنسخة احتياطية من مجلد المستودع الحالي.
-2. فك `SLEEPEE_v1.7.0-rc.2_FINAL_CONSOLIDATED_CANDIDATE.zip` في مجلد منفصل.
-3. ارفع محتويات المجلد إلى المستودع `sleepyqualitydept-code/v1.7` والفرع `main` مع الحفاظ على بنية المجلدات.
-4. ارفع `package.json` و`package-lock.json` معًا؛ ملف القفل مضمّن في الأرشيف ومطابق لإصدار الحزمة.
-5. لا ترفع `.env.local` أو ملفات أسرار أو `node_modules` أو `dist`.
-
-## 2. التحقق بعد الرفع
-يجب أن تنجح GitHub Actions في أوامر `npm ci` و`verify:release` و`test:labels` و`typecheck` و`build`. لا تعتبر نجاح فحص المصدر وحده دليلًا على سلامة قاعدة البيانات الحية.
-
-## 3. Google AI Studio
-بعد نجاح CI، استورد نسخة GitHub المحدثة إلى Google AI Studio. لا تطلب منه إعادة بناء المشروع؛ المصدر المرفوع هو النسخة المرجعية. أي تعديل لاحق يجب مراجعته في Git diff ثم إعادته إلى GitHub.
-
-## 4. Supabase
-لا تنفذ SQL عند مجرد رفع الكود. بعد الربط، افحص الجداول والدوال والسياسات والامتيازات وStorage وRealtime أولًا، وخذ نسخة احتياطية قابلة للاستعادة. ملفات SQL الحالية في `supabase/proposed-migrations/` مقترحة فقط وتحمل `REVIEW_ONLY`.
+- احتفظ بنسخة كاملة من المستودع الحالي.
+- استخرج محتويات الحزمة إلى جذر المستودع الحالي، دون إنشاء مجلد مشروع متداخل.
+- راجع `RELEASE_MANIFEST.txt` و`FINAL_PACKAGE_README_AR.md` و`docs/quality/SLEEPEE_V2_2_1_COMPLETE_AUDIT_AR.md`.
+- استخدم Node.js 22+ وnpm 10+، ثم نفّذ `npm ci` و`npm run verify:all` و`npm run typecheck` و`npm run build`.
+- راجع فرق الملفات قبل commit/push إلى الفرع الحالي؛ لا تنشئ مستودعًا جديدًا.
+- migrations 001–037 كلها REVIEW_ONLY. راجع preflight وverification وrollback plan لكل migration، ولا تطبق أيًا منها قبل مقارنة المخطط الفعلي والنسخ الاحتياطي واختبار Staging.
+- Migration 037 تضيف قيود توافق الماكينة والقدرة، سجل Engineering Change، ولقطات Production Version الثابتة. راجع `supabase/operations/20261208_037_engineering_change_machine_routing_snapshots_preflight_READ_ONLY.sql` أولًا.
+- بعد اعتماد الكود والبوابات الخارجية من المالك، ارفع الفرع الحالي إلى GitHub ثم تحقق من مزامنة Google AI Studio مع المستودع والفرع والـcommit الصحيحين. لم تنفذ أي مزامنة من هذه الحزمة.

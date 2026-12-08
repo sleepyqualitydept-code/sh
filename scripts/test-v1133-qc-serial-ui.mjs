@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const api = fs.readFileSync('src/api/productionExecutionApi.ts','utf8');
+const ui = fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx','utf8');
+assert.match(api,/getAssignableBatchSerials\(batchId: string, modelId: string\)/);
+assert.match(api,/\.eq\('batch_id', batchId\)\.eq\('model_id', modelId\)\.in\('status', \['generated', 'printed'\]\)/);
+assert.match(api,/sleepee_v32_assign_qc_accepted_serials/);
+assert.match(ui,/loadAssignableSerials/);
+assert.match(ui,/serialAssigned/);
+assert.match(ui,/serialSelections/);
+assert.match(ui,/Selected serial count must equal QC accepted quantity/);
+assert.match(ui,/serialAssigned\[d\.id\] \|\| \[\]\)\.length > 0/);
+console.log('PASS v1.13.3 QC serial assignment UI guardrails');

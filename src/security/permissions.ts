@@ -19,9 +19,9 @@ export type SleepeeRole = (typeof SLEEPEE_ROLES)[number];
  */
 export const ROLE_PERMISSIONS: Record<SleepeeRole, readonly string[]> = {
   Administrator: ['*'],
-  'Production Manager': ['/dashboard', '/master-data', '/manufacturing-engineering', '/production', '/serialization', '/printing', '/label-designer', '/reports'],
+  'Production Manager': ['/dashboard', '/master-data', '/manufacturing-engineering', '/supply-chain', '/production', '/serialization', '/printing', '/label-designer', '/reports'],
   'Production Operator': ['/dashboard', '/production', '/serialization'],
-  'Printing Operator': ['/dashboard', '/printing', '/label-designer'],
+  'Printing Operator': ['/dashboard', '/printing', '/label-designer', '/reports'],
   'Customer Service User': ['/dashboard', '/customer-service', '/replacement', '/warranty', '/reports'],
   'Warranty Manager': ['/dashboard', '/warranty', '/reports'],
   'Read Only User': ['/dashboard', '/warranty', '/printing', '/reports']

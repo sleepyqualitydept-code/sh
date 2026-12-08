@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const ui=fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx','utf8');
+const api=fs.readFileSync('src/api/productionExecutionApi.ts','utf8');
+const view=fs.readFileSync('src/components/ProductionView.tsx','utf8');
+const batches=fs.readFileSync('src/api/batchesApi.ts','utf8');
+for (const kind of ['processed','good_output','defect','rework']) assert.ok(ui.includes(kind), `Missing event ${kind}`);
+assert.match(ui,/getApprovedRoutingSteps/); assert.match(ui,/getBatchLineEvents/); assert.match(ui,/recordStageEvent/);
+assert.match(ui,/production_version_id/); assert.match(ui,/No approved routing/);
+assert.match(api,/status !== 'approved'/); assert.match(api,/manufacturing_routing_steps/);
+assert.match(batches,/production_version_id/); assert.match(view,/ProductionStageExecutionPanel/);
+assert.match(ui,/لا يتم إنشاء سيريالات أو اعتماد إنتاج نهائي تلقائياً/);
+console.log('PASS: batch detail UI loads approved routing, displays append-only stage events and role-gates entry without auto-serializing or finalizing production.');

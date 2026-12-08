@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const panel = fs.readFileSync('src/components/ProductionControlTower.tsx','utf8');
+const view = fs.readFileSync('src/components/ProductionView.tsx','utf8');
+const api = fs.readFileSync('src/api/supplyChainApi.ts','utf8');
+assert.match(panel,/productionExecutionApi\.getBatchLinesEvents/);
+assert.match(panel,/sum\('processed'\)/);
+assert.match(panel,/sum\('good_output'\)/);
+assert.match(panel,/sum\('defect'\)/);
+assert.match(panel,/getProductionMaterialReconciliation/);
+assert.match(panel,/mapping_status !== 'MAPPED'/);
+assert.match(panel,/Do not sum routing-stage quantities as finished output|لا تجمع كميات المراحل المختلفة/);
+assert.match(view,/import ProductionControlTower/);
+assert.match(view,/<ProductionControlTower orders=\{orders\} batches=\{batches\} lang=\{lang\} \/>/);
+assert.match(api,/sleepee_v29_get_production_material_reconciliation/);
+console.log('PASS: integrated production control tower contracts; daily stage events and BOM/material reconciliation are wired with explicit data limits.');

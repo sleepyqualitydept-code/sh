@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const ui = fs.readFileSync('src/components/ProductionStageExecutionPanel.tsx','utf8');
+assert.match(ui,/مطابقة الإنتاج والعيوب والإعدام وإعادة التشغيل/);
+assert.match(ui,/Reported defects/);
+assert.match(ui,/Undispositioned defects/);
+assert.match(ui,/Scrap executed/);
+assert.match(ui,/Rework executed/);
+assert.match(ui,/QC accepted/);
+assert.match(ui,/Accepted not posted/);
+assert.match(ui,/Disposition quantity exceeds reported defects/);
+assert.match(ui,/Scrap execution exceeds scrap decisions/);
+assert.match(ui,/QC results exceed executed rework/);
+assert.match(ui,/قراءة فقط/);
+assert.match(ui,/لا يُخصم الإعدام من المخزون/);
+console.log('PASS v1.13.5 production quality and scrap reconciliation UI guardrails');

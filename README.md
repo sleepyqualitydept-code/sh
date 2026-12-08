@@ -1,11 +1,14 @@
 # Sleepee Manufacturing, Warranty & Customer Service Platform
 
-Consolidated source candidate for v1.7.0-rc.2. Built with React, TypeScript, Vite and Supabase.
+Current source candidate: **2.2.1-machine-routing-change-snapshot-candidate** (not production-certified).
 
-- Arabic setup and upload instructions: `README_START_HERE_AR.md`, `FINAL_PACKAGE_README_AR.md`, and `UPLOAD_GUIDE_AR.md`.
-- Code-level status and remaining live gates: `docs/quality/FINAL_RELEASE_STATUS_AR.md`.
-- Canonical business source: `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md` (preserve unchanged).
-- SQL files are review proposals only under `supabase/proposed-migrations/`; do not auto-run them.
-- `package.json` and `package-lock.json` are both included and version-aligned.
+- Frontend: React + TypeScript + Vite
+- Backend: Supabase PostgreSQL, Auth, RLS, Storage and Realtime only
+- Arabic RTL first; desktop-first workspace
+- Canonical business reference: `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md`
 
-This archive is not a production deployment and does not certify live Supabase behavior or physical printer operation.
+The source includes manufacturing engineering, BOM/Routing revisions, machine master/capabilities/capacity/shifts/downtime, machine alternatives, planning and supply chain workflows, manufacturing execution, warehouse/inventory controls, quality, serials, warranty, customer service, printing and reporting.
+
+Read `FINAL_PACKAGE_README_AR.md`, `PHASE1_STATUS_AR.md`, and `docs/quality/SLEEPEE_V2_2_1_COMPLETE_AUDIT_AR.md` for setup and verified/unverified status.
+
+All proposed SQL migrations 001–037 remain `REVIEW_ONLY`; none has been applied to a live Supabase database. Factory source decisions and live environment tests remain outstanding.

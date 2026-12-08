@@ -1,0 +1,302 @@
+﻿source_workbook,source_sheet,source_model_title,source_row,stage_or_face,source_component_code,source_component_description,source_uom,source_quantity,sap_material_candidate,mapping_status
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,3,الوش,Bb10207,قماش دبل نت (نكتة *ذهبى)(وردة ذهبى/أبيض) / توب 220سم,متر,1,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,4,,Dc22001,فيبر (200 جم/م2) / رول 210سم,كيلو,0.4,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,5,,Ca20108,أسفنج سوفت (ك 18) / رول 0.5*210سم,متر,1,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,6,,Dd16015,فازلين (60 جم/ م2) / بكرة 15سم,كيلو,0.15,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,7,,Dd22021,فازلين (20 جم/م2) / رول 210سم,كيلو,0.1,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,8,,Fa21301,خيط (D210/3) (أبيض) / كونة كبير,كيلو,0.025,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,9,,Fb04200,خيط (S40/2) (أبيض) / كونة,عدد,0.025,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,12,البوردر,bb10501,قماش دبل نت (زجزاج)(منغمش)(ابيض*ذهبى) / توب 220سم,متر,0.61,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,13,,Ca20105,أسفنج سوفت (ك 18) / رول 0.5*210سم,متر,0.61,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,14,,Dd22021,فازلين (20 جم/م2) / رول 210سم,متر,0.61,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,15,,Fa21301,خيط (D210/3) (أبيض) / كونة كبير,عدد,0.008,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,16,,Fb04200,خيط (S40/2) (أبيض) / كونة,عدد,0.003,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,18,الأكسسوارات,Yd10008,ليبول مرتبة 18*25سم,عدد,1,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,19,,Xa04001,هواية دائرية (ذهبى) (4سم),عدد,4,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,20,,Yg00008,شهادة ضمان مرتبة  (5سنوات),عدد,1,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,21,,Ye10009,ركنة جلد أورانج (ص ش) (9*40سم),عدد,2,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,22,,Yd00001,ليبول ضمان مرتبة  16*17سم,عدد,1,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,23,,ba10113,قماش مستطيل (سادة) (بيج*ذهبى) /210سم,متر,0.05,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,24,,Dd14004,فازلين (40 جم/ م2) / بكرة 4سم,متر,1.28,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,25,,Dd14006,فازلين (40 جم/ م2) / بكرة 6سم,متر,1.28,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,27,التيب,Eh00001,تيب (سلم ورب) (ذهبي/أبيض) (4سم) (15جرام/م) / بكرة,كيلو,0.2,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,28,,Fa21301,خيط (D210/3) (أبيض) / كونة كبير,عدد,0.00207,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,29,,Fb04200,خيط (S40/2) (أبيض) / كونة,عدد,0.00131,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,31,التغليف,Ya02601,بلاستيك (سادة) (شفاف) (90جرام/م2) / رول 260سم,كيلو,0.2972,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,32,,Ya02651,بلاستيك (سادة) (شفاف) (90جرام/م2) / رول 265سم,كيلو,0.3029,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,33,,Ya10702,بلاستيك (مطبوع)  (50جرام/م2) / رول 70سم (60ميكرون),كيلو,0.0445,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,34,,Za20007,ستكر باركود أبيض (طباعة) (5*10سم) / بكرة 1500 قطعة,عدد,0.00067,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,36,التنجيد,Da19002,لباد (900 جم/م2) / فرخ 100*195سم,كيلو,3.51,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,37,,Ca10202,أسفنج سوفت (ك 23) / فرخ 100*200*2.0سم,عدد,2,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,38,,Ca50501,أسفنج سوفت (ك11) / بلصة 20*30*3سم,عدد,4,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,39,,Ac10101,دبلة تنجيد (SC6) / (كرتونة 10000),كيلو,0.0204,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,42,الشاسية,Aa10222,سلك سوستة 2.2 مم / لفة,كيلو,5.529599999999999,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,43,,Aa10348,سلك فريم 4.8 مم / لفة,كيلو,1.8,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,44,,Aa10113,سلك هيليكال 1.3 مم / لفة,كيلو,1.2,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,45,,Ac20101,كليبس سلك (M46CL_16) / (بكرة 10000),عدد,0.3,,unmapped_requires_review
+Models BOM.xlsx,الاستندر,اسم الموديل / ووصفه,46,,Za10001,كارت بيان مرتبة  (9*5سم) / قطعة,عدد,1,,unmapped_requires_review
+Models BOM.xlsx,سيلفر 24سم,اسم الموديل / سيلفر 24سم 100*200,13,Density of 15,215MN210X5000X0.9,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01404,,unmapped_requires_review
+Models BOM.xlsx,سيلفر 24سم,اسم الموديل / سيلفر 24سم 100*200,28,التغليف,RM-2204,أستيكر بار كود,عدد,1,,unmapped_requires_review
+Models BOM.xlsx,سيلفر 24سم,اسم الموديل / سيلفر 24سم 100*200,32,Density of 19,219WN98X198X2,أسفنج  (ك 19) / فرخ 98*198*2.0سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,سيلفر 24سم,اسم الموديل / سيلفر 24سم 100*200,33,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) 16.5*195*2.5سم,M3,0.032175,,unmapped_requires_review
+Models BOM.xlsx,جامبو 25سم هارد,اسم الموديل / جامبو 25سم 100*200,13,Density of 15,215MN210X5000X0.9,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01458,,unmapped_requires_review
+Models BOM.xlsx,جامبو 25سم هارد,اسم الموديل / جامبو 25سم 100*200,24,التيب,RM-2002,تيب (سلم ورب) (اسود) (4سم) (15جرام/م) / بكرة,كيلو,0.225,,unmapped_requires_review
+Models BOM.xlsx,جامبو 25سم هارد,اسم الموديل / جامبو 25سم 100*200,31,Density of 19,219WN98X198X2,أسفنج  (ك 19) / فرخ 98*198*2.0سم,M3,0.08,,unmapped_requires_review
+Models BOM.xlsx,جامبو 25سم هارد,اسم الموديل / جامبو 25سم 100*200,32,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) / عدد 4 بلصة 16.5*195*2.5سم,M3,0.032175,,unmapped_requires_review
+Models BOM.xlsx,جولد سليبي 25سم امريكي,اسم الموديل / جولد سليبي 25سم امريكي,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,جولد سليبي 25سم امريكي,اسم الموديل / جولد سليبي 25سم امريكي,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.01512,,unmapped_requires_review
+Models BOM.xlsx,جولد سليبي 25سم امريكي,اسم الموديل / جولد سليبي 25سم امريكي,32,Density of 19,219WN98X198X3,أسفنج  (ك 19) / فرخ 98*198* 3 سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,جولد سليبي 25سم امريكي,اسم الموديل / جولد سليبي 25سم امريكي,33,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) / عدد 4 بلصة 16.5*195*2.5سم,M3,0.032175,,unmapped_requires_review
+Models BOM.xlsx,فورسيزون 30سم,اسم الموديل / فورسيزون 30سم,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,فورسيزون 30سم,اسم الموديل / فورسيزون 30سم,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.017279999999999997,,unmapped_requires_review
+Models BOM.xlsx,فورسيزون 30سم,اسم الموديل / فورسيزون 30سم,32,Density of 25,225BN98X198X2,أسفنج  (ك 25) / فرخ 100*200* 2 سم,عدد,0.16,,unmapped_requires_review
+Models BOM.xlsx,فورسيزون 30سم,اسم الموديل / فورسيزون 30سم,33,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) / عدد 4 بلصة 16.5*195*2.5سم,عدد,0.032175,,unmapped_requires_review
+Models BOM.xlsx,كمفورت28سم,اسم الموديل / كمفورت سليبي 28سم,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,كمفورت28سم,اسم الموديل / كمفورت سليبي 28سم,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.016199999999999996,,unmapped_requires_review
+Models BOM.xlsx,كمفورت28سم,اسم الموديل / كمفورت سليبي 28سم,32,Density of 19,219WN98X198X2,أسفنج  (ك 19) / فرخ 98*198*2.0سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,كمفورت28سم,اسم الموديل / كمفورت سليبي 28سم,33,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) / عدد 4 بلصة 16.5*195*2.5سم,M3,0.032175,,unmapped_requires_review
+Models BOM.xlsx,انفينتي 32سم,اسم الموديل / انفينتي 32سم,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,انفينتي 32سم,اسم الموديل / انفينتي 32سم,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.018899999999999997,,unmapped_requires_review
+Models BOM.xlsx,انفينتي 32سم,اسم الموديل / انفينتي 32سم,32,Density of 25,225BN98X198X3,أسفنج  (ك 25) / فرخ 100*200* 3 سم,عدد,0.12,,unmapped_requires_review
+Models BOM.xlsx,انفينتي 32سم,اسم الموديل / انفينتي 32سم,33,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) / عدد 4 بلصة 16.5*195*2.5سم,عدد,0.032175,,unmapped_requires_review
+Models BOM.xlsx,سليبي توب 34سم,اسم الموديل /سليبي توب 34سم 100*200*33,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,سليبي توب 34سم,اسم الموديل /سليبي توب 34سم 100*200*33,13,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.013499999999999998,,unmapped_requires_review
+Models BOM.xlsx,سليبي توب 34سم,اسم الموديل /سليبي توب 34سم 100*200*33,20,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.009179999999999999,,unmapped_requires_review
+Models BOM.xlsx,سليبي توب 34سم,اسم الموديل /سليبي توب 34سم 100*200*33,38,Density of 25,225BN98X198X2,أسفنج  (ك 25) / فرخ 98*198* 2 سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,سليبي توب 34سم,اسم الموديل /سليبي توب 34سم 100*200*33,39,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) /فرخ 100*200*3سم,M3,0.12,,unmapped_requires_review
+Models BOM.xlsx,سليبي توب 34سم,اسم الموديل /سليبي توب 34سم 100*200*33,40,Density of 15,215MN16.5X195X2.5,بلصه(ك  15 ) / عدد 4 بلصة 16.5*195*2.5سم,M3,0.032175,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميرا 25سم,اسم الموديل / بوكيت ميرا 25سم 100*200*25 سم,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميرا 25سم,اسم الموديل / بوكيت ميرا 25سم 100*200*25 سم,14,Density of 15,215MN210X5000X0.9,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01458,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميرا 25سم,اسم الموديل / بوكيت ميرا 25سم 100*200*25 سم,31,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ريجستىي بيلو توب30 سم,اسم الموديل / بوكيت ريجستي بيلو توب 30سم,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ريجستىي بيلو توب30 سم,اسم الموديل / بوكيت ريجستي بيلو توب 30سم,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.01296,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ريجستىي بيلو توب30 سم,اسم الموديل / بوكيت ريجستي بيلو توب 30سم,21,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ريجستىي بيلو توب30 سم,اسم الموديل / بوكيت ريجستي بيلو توب 30سم,38,Density of 25,225BN98X198X2,أسفنج سوفت (ك 25) / فرخ 98*198* 2سم (3فرخ),عدد,0.116424,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ريجستىي بيلو توب30 سم,اسم الموديل / بوكيت ريجستي بيلو توب 30سم,39,Density of 25,225BN98X198X3,أسفنج سوفت (ك 25) / فرخ 98*198* 5  سم (1 فرخ),عدد,0.09702000000000001,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميمورى سليبى 33 سم,اسم الموديل / بوكيت ميمورى سليبى33 سم,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميمورى سليبى 33 سم,اسم الموديل / بوكيت ميمورى سليبى33 سم,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميمورى سليبى 33 سم,اسم الموديل / بوكيت ميمورى سليبى33 سم,21,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.009179999999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميمورى سليبى 33 سم,اسم الموديل / بوكيت ميمورى سليبى33 سم,38,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميمورى سليبى 33 سم,اسم الموديل / بوكيت ميمورى سليبى33 سم,39,Density of 25,225BN98X198X2,أسفنج سوفت (ك  25 ) / فرخ 98*198*2.0سم,M3,0.038808,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ميمورى سليبى 33 سم,اسم الموديل / بوكيت ميمورى سليبى33 سم,40,MEMORY,260MN100X200X4,أسفنج ميمورى/ فرخ 98*198*4.0سم *1,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ليكزيس33سم,اسم الموديل / بوكيت ليكزيس 33سم,8,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك 15 ) / رول 0.9*210سم,M3,0.05399999999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ليكزيس33سم,اسم الموديل / بوكيت ليكزيس 33سم,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك 15 ) / رول 0.9*210سم,M3,0.00972,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ليكزيس33سم,اسم الموديل / بوكيت ليكزيس 33سم,31,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 98*198*3.0سم,M3,0.05821199999999999,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ليكزيس33سم,اسم الموديل / بوكيت ليكزيس 33سم,32,Density of 25,225BN98X198X2,أسفنج سوفت (ك  25 ) / فرخ 98*198*2.0سم,M3,0.038808,,unmapped_requires_review
+Models BOM.xlsx,بوكيت ليكزيس33سم,اسم الموديل / بوكيت ليكزيس 33سم,33,Density of 25,225BN98X198X5,أسفنج سوفت (ك  25 ) / فرخ 98*198*5.0سم 2فرخ,M3,0.19404000000000002,,unmapped_requires_review
+Models BOM.xlsx,كلاسيك الماني 25سم,اسم الموديل / كلاسيك الماني 25سم 100*200,11,,215MN210X5000X0.9,أسفنج  (ك 15  ) / رول 0.9*210سم,M3,0.0378,,unmapped_requires_review
+Models BOM.xlsx,كلاسيك الماني 25سم,اسم الموديل / كلاسيك الماني 25سم 100*200,18,,RM-2955,هواية دائرية (ذهبى) (4سم),عدد,4,,unmapped_requires_review
+Models BOM.xlsx,كلاسيك الماني 25سم,اسم الموديل / كلاسيك الماني 25سم 100*200,29,,19,أسفنج سوفت (ك 19) / فرخ 100*200*3سم,كيلو,0.12,,unmapped_requires_review
+Models BOM.xlsx,كلاسيك الماني 25سم,اسم الموديل / كلاسيك الماني 25سم 100*200,30,,15,أسفنج سوفت (ك 15 ) / بلصة 17*195*7سم,كيلو,0.08330000000000001,,unmapped_requires_review
+Models BOM.xlsx,كلاسيك الماني 25سم,اسم الموديل / كلاسيك الماني 25سم 100*200,39,,Za10001,كارت بيان مرتبة ألدورا (9*5سم) / قطعة,عدد,0,,unmapped_requires_review
+Models BOM.xlsx,نيوكلاسيك 26 سم,اسم الموديل / نيو كلاسيك الماني 26سم 100*200,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,نيوكلاسيك 26 سم,اسم الموديل / نيو كلاسيك الماني 26سم 100*200,14,Density of 15,215MN210X5000X0.9,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01512,,unmapped_requires_review
+Models BOM.xlsx,نيوكلاسيك 26 سم,اسم الموديل / نيو كلاسيك الماني 26سم 100*200,31,Density of 19,219WN98X198X2,أسفنج  (ك 19) / فرخ 98*198*2سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,نيوكلاسيك 26 سم,اسم الموديل / نيو كلاسيك الماني 26سم 100*200,32,Density of 19,219WN78X17X10,أسفنج (ك 19 ) / بلصة 17*78*10سم,M3,0.026520000000000005,,unmapped_requires_review
+Models BOM.xlsx,نيوكلاسيك 26 سم,اسم الموديل / نيو كلاسيك الماني 26سم 100*200,33,Density of 19,219WN198X17X10,أسفنج (ك 19 ) / بلصة 17*198*10سم,M3,0.06732,,unmapped_requires_review
+Models BOM.xlsx,نيوكلاسيك 26 سم,اسم الموديل / نيو كلاسيك الماني 26سم 100*200,39,,Ac20101,كليبس سلك (M46CL_16) / (بكرة 10000),كيلو,0.3,,unmapped_requires_review
+Models BOM.xlsx,ريلاكس 28سم ,اسم الموديل / ريلاكس الماني 28سم 100*200 بوكيت,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,ريلاكس 28سم ,اسم الموديل / ريلاكس الماني 28سم 100*200 بوكيت,13,Density of 15,215MN210X5000X0.9,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.0378,,unmapped_requires_review
+Models BOM.xlsx,ريلاكس 28سم ,اسم الموديل / ريلاكس الماني 28سم 100*200 بوكيت,29,Density of 25,225BN98X198X2,أسفنج سوفت (ك 25) / فرخ 98*198*2سم*2,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,ريلاكس 28سم ,اسم الموديل / ريلاكس الماني 28سم 100*200 بوكيت,30,Density of 19,219WN98X198X2,أسفنج هارد (ك 19) / فرخ 98*198*2سم*2,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,ريلاكس 28سم ,اسم الموديل / ريلاكس الماني 28سم 100*200 بوكيت,31,Density of 19,219WN78X17X10,أسفنج (ك 19 ) / بلصة 17*78*10سم,M3,0.026520000000000005,,unmapped_requires_review
+Models BOM.xlsx,ريلاكس 28سم ,اسم الموديل / ريلاكس الماني 28سم 100*200 بوكيت,32,Density of 19,219WN198X17X10,أسفنج (ك 19 ) / بلصة 17*198*10سم,M3,0.026520000000000005,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,6,Density of 15,215MN210X5000X1.4,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,14,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,21,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,37,Density of 19,219WN98X198X3,أسفنج هارد (ك 19) / فرخ 98*198*3سم*2,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,38,Density of 25,225BN98X198X2,أسفنج سوفت (ك 25) / فرخ 98*198*2سم*1,M3,0.038808,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,39,Density of 25,225BN98X198X5,أسفنج سوفت (ك 25) / فرخ 98*198*5سم*1,M3,0.09702000000000001,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,41,Density of 19,219WN78X17X10,أسفنج (ك 19 ) / بلصة 17*78*10سم,M3,0.026520000000000005,,unmapped_requires_review
+Models BOM.xlsx,رومانس 33سم,اسم الموديل / رومانس الماني 33سم 100*200 بوكيت,42,Density of 19,219WN198X17X10,أسفنج (ك 19 ) / بلصة 17*198*10سم,M3,0.06732,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 18 سم ,اسم الموديل / مديكال 18سم 100*200,6,Density of 15,215MN210X5000X0.9,أسفنج سوفت (ك 15) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 18 سم ,اسم الموديل / مديكال 18سم 100*200,13,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.0108,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 18 سم ,اسم الموديل / مديكال 18سم 100*200,27,Density of 25,225BN98X198X2,أسفنج سوفت (ك  25 ) / فرخ 98*198*2.0سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 20سم,اسم الموديل / ميديكال20سم 100*200,3,الوش,RM-2984,قماش دبل نت 750(وردة ذهبى/أبيض) / توب 220سم,متر,1.07,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 20سم,اسم الموديل / ميديكال20سم 100*200,26,التنجيد,65,ريبوند 65 / .98*1.98* 8 سم,m3,0.155232,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 20سم,اسم الموديل / ميديكال20سم 100*200,27,,215MN98X198X5,أسفنج  (ك 15) / فرخ 98*198*5 سم *2,m3,0.19404,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 22 سم ,اسم الموديل / مديكال 22سم 100*200,6,Density of 15,460000000002,أسفنج سوفت (ك 15) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 22 سم ,اسم الموديل / مديكال 22سم 100*200,13,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.01296,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 22 سم ,اسم الموديل / مديكال 22سم 100*200,28,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 25سم,اسم الموديل / ميديكال 25سم 100*200,5,Density of 15,460000000002,أسفنج سوفت (ك 15) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 25سم,اسم الموديل / ميديكال 25سم 100*200,12,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.01458,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 25سم,اسم الموديل / ميديكال 25سم 100*200,27,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 30سم,اسم الموديل / ميديكال 30سم 100*200بلوتوب,5,Density of 15,460000000002,أسفنج سوفت (ك 15) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 30سم,اسم الموديل / ميديكال 30سم 100*200بلوتوب,12,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.017279999999999997,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 30سم,اسم الموديل / ميديكال 30سم 100*200بلوتوب,27,Density of 19,219WN98X198X3,أسفنج هارد (ك  19 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 30سم,اسم الموديل / ميديكال 30سم 100*200بلوتوب,28,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 35سم ,اسم الموديل / ميديكال 35سم 100*200,5,Density of 15,460000000003,أسفنج سوفت (ك 15) / رول 1.4*210سم,M3,0.029400000000000003,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 35سم ,اسم الموديل / ميديكال 35سم 100*200,12,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.019979999999999998,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 35سم ,اسم الموديل / ميديكال 35سم 100*200,28,Density of 19,222WN98X198X3,أسفنج هارد (ك  19 ) / فرخ 98*198*3.0سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,ميديكال 35سم ,اسم الموديل / ميديكال 35سم 100*200,29,Density of 25,225BN98X198X3,أسفنج سوفت (ك  25 ) / فرخ 100*200*3.0سم,M3,0.12,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 25,اسم الموديل / ميديكال 25سم 100*200,5,Density of 15,460000000002,أسفنج سوفت (ك 15) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 25,اسم الموديل / ميديكال 25سم 100*200,12,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.01134,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 25,اسم الموديل / ميديكال 25سم 100*200,19,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.009179999999999999,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 25,اسم الموديل / ميديكال 25سم 100*200,33,Density of 15,215MN98X198X2,أسفنج سوفت (ك  15 ) / فرخ 98*198*2.0سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 25,اسم الموديل / ميديكال 25سم 100*200,34,Density of 15,215MN98X198X5,أسفنج سوفت (ك  15 ) / فرخ 98*198*5.0سم,M3,0.09702000000000001,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 30,اسم الموديل / ميديكال 30سم 100*200بلوتوب,5,Density of 15,215MN210X5000X0.9,أسفنج سوفت (ك 15) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 30,اسم الموديل / ميديكال 30سم 100*200بلوتوب,12,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 30,اسم الموديل / ميديكال 30سم 100*200بلوتوب,19,Density of 15,215MN210X5000X0.9,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 30,اسم الموديل / ميديكال 30سم 100*200بلوتوب,32,Density of 15,215MN98X198X3,أسفنج سوفت (ك  15 ) / فرخ 98*198*3سم,M3,0.17463599999999999,,unmapped_requires_review
+Models BOM.xlsx,نيو ميديكال 30,اسم الموديل / ميديكال 30سم 100*200بلوتوب,33,Density of 15,215MN98X198X5,أسفنج سوفت (ك  15 ) / فرخ 98*198*5.0سم,M3,0.09702000000000001,,unmapped_requires_review
+Models BOM.xlsx,فوما 100,اسم الموديل / فوما 10سم 100*200 ك15,14,Density of 15,215MN210X5000X0.9,أسفنج  (ك15) / رول 0.9*210سم,M3,0.0378,,unmapped_requires_review
+Models BOM.xlsx,فوما 100,اسم الموديل / فوما 10سم 100*200 ك15,26,Density of 15,15,فوما 100*200*10سم ك15,M3,0.19404,,unmapped_requires_review
+Models BOM.xlsx,مخده 100سم,اسم الموديل / مخده100سم,10,التنجيد,RM-1607,فايبر سوفت للمخدات - هولو,كجم,1.3,,unmapped_requires_review
+Models BOM.xlsx,خداديه 60.70,اسم الموديل / خداديه 70*50,10,التنجيد,RM-1607,فايبر سوفت للمخدات - هولو,كجم,0.9,,unmapped_requires_review
+Models BOM.xlsx,ملتون 100سم,اسم الموديل / ملتون أبيض100سم,12,التقفيل,rm-1402,خيط (S42 /2) (أبيض) / كونة,كيلو,0.012,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,8,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,15,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.013499999999999998,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,27,Density of 28,228KN98X198X2,فرخ أسفنج (ك  28 ) 98*198*2سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,44,سيلفر 23,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,45,جامبو هارد 24 سم,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,46,كلاسيك 25,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,47,جولد سليبى 25,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,48,كمفورت 27,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,49,فور سيزون 29,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,50,انفينتى 31,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,51,سليبى توب 33,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,52,بوكيت ميرا 25 سم,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,53,بوكيت ريجينسى بلوتوب 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,54,بوكيت ليكزس 33 سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,55,بوكيت ميمورى سليبى 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Kidstrong ,اسم الموديل / Kidstrong size  100*200,56,ميديكال 18 سم,130,307,120,-0.1,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,11,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.01458,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,26,Density of 28,228KN17X198X7,بلصه(ك  28 ) 198*17*7سم,M3,0.04712400000000001,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,27,Density of 28,228KN17X84X7,بلصه(ك  28 ) 84*17*7سم,M3,0.019992000000000003,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,28,Density of 28,228KN98X198X2,فرخ أسفنج (ك  28 )  98*198*2سم,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,48,سيلفر 23,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,49,جامبو هارد 24 سم,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,50,كلاسيك 25,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,51,جولد سليبى 25,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,52,كمفورت 27,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,53,فور سيزون 29,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,54,انفينتى 31,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,55,سليبى توب 33,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,56,بوكيت ميرا 25 سم,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,57,بوكيت ريجينسى بلوتوب 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,58,بوكيت ليكزس 33 سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,59,بوكيت ميمورى سليبى 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Durafirm ,اسم الموديل / Durafirm  size  100*200,60,ميديكال 18 سم,130,307,120,-0.1,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,13,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,17,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.016199999999999996,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,29,,RM-2204,أستيكر باركود,عدد,2,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,32,Density of 28,228KN198X17X10,بلصه(ك  28 ) / عدد 2 بلصة 198*17*10سم,M3,0.06732,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,33,Density of 28,228KN78X17X10,بلصه(ك  28 ) / عدد 2 بلصة 78*17*10سم,M3,0.026520000000000002,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,34,Density of 28,228KN198X98X3,أسفنج  فرخ (ك  28 )  98*198*3سم,M3,0.05821199999999999,,unmapped_requires_review
+Models BOM.xlsx,Smartcool,اسم الموديل / SMARTCOOL مقاس 100*200 سم,35,HR,245HRM98X198X5,فرخ HR(ك  45 ) /  98*198*5سم,M3,0.1,,unmapped_requires_review
+Models BOM.xlsx,Total support,اسم الموديل / Total support مقاس 100*200 سم,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Total support,اسم الموديل / Total support مقاس 100*200 سم,10,Density of 15,460000000002,اسفنج كثافه 15 رول 0.9*210*2,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,Total support,اسم الموديل / Total support مقاس 100*200 سم,17,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.016199999999999996,,unmapped_requires_review
+Models BOM.xlsx,Total support,اسم الموديل / Total support مقاس 100*200 سم,32,Density of 28,228KN17X78X10,بلصه(ك  28 ) 80*17*10سم,M3,0.027200000000000002,,unmapped_requires_review
+Models BOM.xlsx,Total support,اسم الموديل / Total support مقاس 100*200 سم,33,Density of 28,228KN17X198X10,بلصه(ك  28 ) 198*17*10سم,M3,0.027200000000000002,,unmapped_requires_review
+Models BOM.xlsx,Total support,اسم الموديل / Total support مقاس 100*200 سم,34,Density of 28,228KN98X198X3,فرخ أسفنج (ك  28 )  98*198*3سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,11,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01296,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,38,جامبو هارد 24 سم,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,39,كلاسيك 25,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,40,جولد سليبى 25,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,41,كمفورت 27,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,42,فور سيزون 29,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,43,انفينتى 31,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,44,سليبى توب 33,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,45,بوكيت ميرا 25 سم,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,46,بوكيت ريجينسى بلوتوب 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,47,بوكيت ليكزس 33 سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,48,بوكيت ميمورى سليبى 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Essential,اسم الموديل / Essential size  100*200,49,ميديكال 18 سم,130,307,120,-0.1,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,11,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.016739999999999998,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,28,Density of 28,228KN21X84X7,بلصه(ك  28 ) 84*21*7سم,M3,0.024696000000000003,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,29,Density of 28,228KN21X198X7,بلصه(ك  28 ) 198*21*7سم,M3,0.024696000000000003,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,30,Density of 28,228KN98X198X2,فرخ أسفنج [(ك  28 ) 100*200*2سم,M3,0.08,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,51,سيلفر 23,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,52,جامبو هارد 24 سم,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,53,كلاسيك 25,120,307,120,0,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,54,جولد سليبى 25,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,55,كمفورت 27,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,56,فور سيزون 29,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,57,انفينتى 31,70,307,120,0.5,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,58,سليبى توب 33,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,59,بوكيت ميرا 25 سم,90,307,120,0.3,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,60,بوكيت ريجينسى بلوتوب 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,61,بوكيت ليكزس 33 سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,62,بوكيت ميمورى سليبى 30سم,50,307,120,0.7,,unmapped_requires_review
+Models BOM.xlsx,Superstrong,اسم الموديل / Superstrong  size  100*200,63,ميديكال 18 سم,130,307,120,-0.1,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,13,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,17,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,27,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.009179999999999999,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,36,,RM-2204,أستيكر بار كود,PC,2,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,40,Density of 28,228KN198X17X10,بلصه(ك  28 ) / عدد 2 بلصة 198*17*10سم,PC,0.06732,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,41,Density of 28,228KN78X17X10,بلصه(ك  28 ) / عدد 2 بلصة 78*17*10سم,PC,0.026520000000000002,,unmapped_requires_review
+Models BOM.xlsx,joy,اسم الموديل / joy مقاس 100*200 سم,42,Density of 28,228KN198X98X3,أسفنج (ك  28 ) / عدد2 فرخ 98*198*3سم,PC,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,13,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,20,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01458,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,27,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.014039999999999999,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,37,Density of 28,228KN198X17X10,بلصه(ك  28 ) / عدد 2 بلصة 198*17*10سم,M3,0.06732,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,38,Density of 28,228KN78X17X10,بلصه(ك  28 ) / عدد 2 بلصة 78*17*10سم,M3,0.026520000000000002,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,39,Density of 28,228KN198X98X3,فرخ أسفنج (ك  28 ) 98*198*3سم,M3,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,Sensa,اسم الموديل / Sensa مقاس 100*200,40,Density of 28,228KN198X98X2,فرخ أسفنج (ك  28 ) 98*198*2سم,M3,0.038808,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,10,Density of 15,460000000002,اسفنج كثافه 15 رول 0.9*210*2,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,17,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.01458,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,23,Density of 15,460000000002,أسفنج سوفت ( ك 15 ) / رول 0.9*210سم,M3,0.00486,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,36,Density of 28,228KN17X198X10,بلصه(ك  28 ) 198*17*10سم,M3,0.06732,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,37,Density of 28,228KN17X78X10,بلصه(ك  28 )  80*17*10سم,M3,0.027200000000000002,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,38,Density of 28,228KN98X198X3,فرخ(ك  28 )  98*198*3سم,M3,0.17463599999999999,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,39,HR,245HRM98X198X5,فرخ HR / عدد 1 بلصة 100*200*5سم,M3,0.1,,unmapped_requires_review
+Models BOM.xlsx,Rrstcalm,اسم الموديل / RESTCALM مقاس 100*200 سم,40,Density of 50,260MN98X198X2,فرخ ميموري فوم(ك  50 ) / عدد 1 بلصة 100*200*2سم,M3,0.04,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,13,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,17,Density of 19,460000000002,أسفنج  (ك  19  ) / رول 0.9*210سم,M3,0.016199999999999996,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,29,,RM-2204,أستيكر مقاس,PC,2,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,33,Density of 28,228KN198X17X10,بلصه(ك  28 ) / عدد 2 بلصة 198*17*10سم,PC,0.06732,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,34,Density of 28,228KN78X17X10,بلصه(ك  28 ) / عدد 2 بلصة 78*17*10سم,PC,0.026520000000000002,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,35,Density of 28,228KN198X98X3,أسفنج (ك  28 )  98*198*3سم,PC,0.05821199999999999,,unmapped_requires_review
+Models BOM.xlsx,cooltech,اسم الموديل / COOLTECH مقاس 100*200 سم,36,Density of 50,250MN98X198X5,فرخ ميموري جل (ك  50 )  98*198*5سم,PC,0.09702000000000001,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,4,Density of 15,46000000003950,اسفنج كثافه 15 رول 2*210*2,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,13,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.0189,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,17,Density of 15,460000000002,أسفنج  (ك  15  ) / رول 0.9*210سم,M3,0.01512,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,27,Density of 15,460000000002,أسفنج سوفت ( ك  15 ) / رول 0.9*210سم,M3,0.009179999999999999,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,36,,RM-2204,أستيكر بار كود,PC,2,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,40,Density of 28,228KN198X17X10,بلصه(ك  28 ) / عدد 2 بلصة 198*17*10سم,PC,0.06732,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,41,Density of 28,228KN78X17X10,بلصه(ك  28 ) / عدد 2 بلصة 78*17*10سم,PC,0.0238,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,42,Density of 28,228KN198X98X3,أسفنج (ك  28 ) / عدد2 فرخ 98*198*3سم,PC,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,43,Density of 28,228KN198X98X2,أسفنج (ك  28 ) 98*198*2سم,PC,0.038808,,unmapped_requires_review
+Models BOM.xlsx,Delight,اسم الموديل / Delight مقاس 100*200 سم,44,Density of 50,250MN98X198X5,فرخ ميموري جل (ك  50 )  98*198*5سم,PC,0.09702000000000001,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,4,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,12,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.0108,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,18,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.0054,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,29,التنجيد,Density of 28,اسفنج هارد ك28/بلصة 198*0.17*0.07,M3,0.047124000000000006,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,30,,Density of 28,اسفنج هارد ك28/بلصة 0.86*0.17*0.07,M3,0.020468,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,31,,Density of 29,اسفنج سوفت كثافة 29 /فرخ 0.98*1.98*0.02,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,فاسينيشن 33 الماني,اسم الموديل / فاسينيشن 33 الماني مقاس 100*200 سم,32,,MEMORY,اسفنج ميمورى فوم /فرخ 0.98*1.98*0.04,M3,0.155232,,unmapped_requires_review
+Models BOM.xlsx,ترانكواليتي 30 الماني,اسم الموديل / ترانكواليتي 30 الماني مقاس 100*200 سم,4,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,ترانكواليتي 30 الماني,اسم الموديل / ترانكواليتي 30 الماني مقاس 100*200 سم,12,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.017279999999999997,,unmapped_requires_review
+Models BOM.xlsx,ترانكواليتي 30 الماني,اسم الموديل / ترانكواليتي 30 الماني مقاس 100*200 سم,24,التنجيد,Density of 28,اسفنج هارد ك28/بلصة 198*0.17*0.07,M3,0.047124000000000006,,unmapped_requires_review
+Models BOM.xlsx,ترانكواليتي 30 الماني,اسم الموديل / ترانكواليتي 30 الماني مقاس 100*200 سم,25,,Density of 28,اسفنج هارد ك28/بلصة 0.86*0.17*0.07,PC,0.020468,,unmapped_requires_review
+Models BOM.xlsx,ترانكواليتي 30 الماني,اسم الموديل / ترانكواليتي 30 الماني مقاس 100*200 سم,26,,Density of 29,اسفنج سوفت كثافة 29 /فرخ 0.98*1.98*0.3,PC,0.077616,,unmapped_requires_review
+Models BOM.xlsx,ترانكواليتي 30 الماني,اسم الموديل / ترانكواليتي 30 الماني مقاس 100*200 سم,27,,MEMORY,اسفنج ميمورى فوم /فرخ 0.98*1.98*0.02,PC,0.155232,,unmapped_requires_review
+Models BOM.xlsx,كادل 29 الماني,اسم الموديل / كادل 29 الماني مقاس 100*200 سم,4,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,كادل 29 الماني,اسم الموديل / كادل 29 الماني مقاس 100*200 سم,12,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.016739999999999998,,unmapped_requires_review
+Models BOM.xlsx,كادل 29 الماني,اسم الموديل / كادل 29 الماني مقاس 100*200 سم,24,التنجيد,Density of 28,اسفنج هارد ك28/بلصة 198*17*7,PC,0.047124000000000006,,unmapped_requires_review
+Models BOM.xlsx,كادل 29 الماني,اسم الموديل / كادل 29 الماني مقاس 100*200 سم,25,,Density of 28,اسفنج هارد ك28/بلصة 86*17*7,PC,0.020468,,unmapped_requires_review
+Models BOM.xlsx,كادل 29 الماني,اسم الموديل / كادل 29 الماني مقاس 100*200 سم,26,,Density of 28,أسفنج (ك  28 ) / عدد2 فرخ 98*198*2سم,PC,0.077616,,unmapped_requires_review
+Models BOM.xlsx,كادل 29 الماني,اسم الموديل / كادل 29 الماني مقاس 100*200 سم,27,,Density of 29,اسفنج سوفت كثافة 29 /فرخ 98*198*3,PC,0.11642399999999999,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,4,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,12,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.009179999999999999,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,18,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.0054,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,29,التنجيد,Density of 28,اسفنج هارد ك28/بلصة 0.86*0.17*0.07*2,M3,0.020468,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,30,,Density of 29,اسفنج سوفت كثافة 29 /فرخ 0.98*1.98*0.02*2,M3,0.077616,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,31,,لاتكس,اسفنج لاتكس طبيعى /فرخ 0.98*1.98*0.025*2,M3,0.09702,,unmapped_requires_review
+Models BOM.xlsx,انوايند لاتكس طبيعي 30 الماني,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,32,,Density of 28,اسفنج هارد ك28/بلصة 2*0.17*0.07*2,M3,0.004760000000000001,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,4,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.084,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,12,,Density of 15,اسفنج سوفت ك 15 رول 0.9 210 سم,M3,0.016199999999999996,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,23,التنجيد,Density of 28,اسفنج هارد ك28/بلصة 0.86*0.17*0.07*2,M3,0.020468,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,24,,Density of 29,اسفنج سوفت كثافة 29 /فرخ 0.98*1.98*0.02,M3,0.038808,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,25,,Density of 28,اسفنج هارد كثافة 28 /فرخ 0.98*1.98*0.02,M3,0.038808,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,26,,Density of 40,اسفنج HR 98*198*5,M3,0.09702,,unmapped_requires_review
+Models BOM.xlsx,انوايند,اسم الموديل  / انوايند لاتكس طبيعي 30 الماني مقاس 100*200 سم,27,,Density of 28,اسفنج هارد ك28/بلصة 2*0.17*0.07*2,M3,0.00047600000000000013,,unmapped_requires_review

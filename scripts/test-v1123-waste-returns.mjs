@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/proposed-migrations/20261207_023_production_material_waste_returns_REVIEW_ONLY.sql','utf8');
+const api=fs.readFileSync('src/api/supplyChainApi.ts','utf8');
+const ui=fs.readFileSync('src/components/InventoryOperationsPanel.tsx','utf8');
+const verification=fs.readFileSync('supabase/verification/20261207_023_production_material_waste_returns_verify_REVIEW_ONLY.sql','utf8');
+assert.match(migration,/REVIEW_ONLY/); assert.match(migration,/CREATE TABLE public\.production_material_waste/); assert.match(migration,/CREATE TABLE public\.production_material_returns/);
+assert.match(migration,/WASTE_EXCEEDS_UNCLASSIFIED_ISSUED_QUANTITY/); assert.match(migration,/RETURN_EXCEEDS_UNWASTED_ISSUED_QUANTITY/);
+assert.match(migration,/source_document_type='inventory_reservation'/); assert.match(migration,/'return_in',p_quantity/);
+assert.match(migration,/production_order_line_id/); assert.match(migration,/routing_step_id/); assert.match(migration,/FOR UPDATE/); assert.match(migration,/INSERT INTO public\.audit_logs/);
+assert.match(migration,/production_material_waste ENABLE ROW LEVEL SECURITY/); assert.match(migration,/production_material_returns ENABLE ROW LEVEL SECURITY/);
+assert.match(api,/sleepee_v28_record_production_material_waste/); assert.match(api,/sleepee_v28_return_unused_production_material/);
+assert.match(ui,/recordProductionMaterialWaste/); assert.match(ui,/returnUnusedProductionMaterial/); assert.match(ui,/تسجيل الهالك الفعلي/); assert.match(ui,/إرجاع خامة غير مستخدمة/);
+assert.match(verification,/to_regprocedure/); assert.doesNotMatch(verification,/\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|DROP\s+|TRUNCATE\s+)/i);
+console.log('PASS: waste classification is linked to issued material and routing; unused returns are capped, ledger-posted, audited and exposed in the inventory UI.');

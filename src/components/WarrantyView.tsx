@@ -540,6 +540,18 @@ export default function WarrantyView({
   // ============================================================================
   const [searchFilterQuery, setSearchFilterQuery] = useState<string>('');
   const [searchFilterStatus, setSearchFilterStatus] = useState<'all' | 'active' | 'expired'>('all');
+  useEffect(() => {
+    const state = location.state as { globalSearch?: { kind?: string; recordId?: string; query?: string } } | null;
+    const seed = state?.globalSearch;
+    if (!seed || !['warranty', 'serial', 'customer'].includes(seed.kind || '')) return;
+    if (seed.kind === 'serial' && currentSubTab === 'activations' && seed.query) {
+      setActivationSerialInput(seed.query);
+      void handleValidateSerialForActivation(seed.query);
+      return;
+    }
+    if (seed.query) setSearchFilterQuery(seed.query);
+  }, [location.key, location.state, currentSubTab]);
+
   const [searchFilterGov, setSearchFilterGov] = useState<string>('all');
   const [searchFilterBrand, setSearchFilterBrand] = useState<string>('all');
   const [searchFilterModel, setSearchFilterModel] = useState<string>('all');

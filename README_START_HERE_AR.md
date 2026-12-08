@@ -1,26 +1,10 @@
-# Sleepee v1.7.0-rc.2 — ابدأ من هنا
+# ابدأ من هنا — Sleepee v2.2.1 Candidate
 
-**الحالة:** مرشح مصدر موحد للرفع والمراجعة. لم يُعتمد للتشغيل الحي.
+1. اقرأ `docs/quality/SLEEPEE_V2_2_1_COMPLETE_AUDIT_AR.md` و`PHASE1_STATUS_AR.md`.
+2. راجع المرجع التجاري `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md` قبل أي تغيير معماري.
+3. استخدم Node.js 22+ وnpm 10+، ثم نفّذ `npm ci` و`npm run verify:all` و`npm run typecheck` و`npm run build` في بيئة تسمح بالوصول إلى npm registry.
+4. Migration 037 تضيف Machine Master / Machine-aware Routing / Engineering Change / immutable Production Version snapshots؛ راجع preflight وverification وخطة التراجع.
+5. جميع migrations 001–037 موسومة `REVIEW_ONLY`. لا تطبقها على Production. ابدأ بقاعدة Staging ونسخة احتياطية قابلة للاستعادة.
+6. لا تعتمد BOM أو Routing أو خامات أو أزمنة أو معدلات ماكينات قبل إغلاق قرارات المصدر واعتماد مسؤول المصنع.
 
-## المرجعية
-1. `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md` — المرجعية التجارية الحاكمة، محفوظة دون تعديل.
-2. `docs/reference/Sleepee_Owner_Clarifications_Addendum_v1.0_DRAFT_AR.md` — توضيحات المالك ومصادر التشغيل، دون تغيير المرجعية الأصلية.
-3. `docs/quality/FINAL_RELEASE_STATUS_AR.md` — ما تم تعديله وما لا يزال يحتاج تحققًا أو اعتمادًا.
-4. `UPLOAD_GUIDE_AR.md` — طريقة رفع الحزمة.
-
-## التقنية
-React + TypeScript + Vite + Supabase فقط. لا Firebase ولا قاعدة بيانات بديلة ولا بيانات تشغيل افتراضية.
-
-## فحوصات المشروع
-```powershell
-npm.cmd ci
-npm.cmd run verify:release
-npm.cmd run test:labels
-npm.cmd run typecheck
-npm.cmd run build
-```
-
-`package.json` و`package-lock.json` مضمّنان معًا في الأرشيف. لا ترفع `node_modules` أو `dist` أو `.env.local`.
-
-## قاعدة البيانات والطباعة
-ملفات SQL تحت `supabase/proposed-migrations/` تظل `REVIEW_ONLY`. لا تنفذها على Supabase قبل فحص المخطط الحي والنسخ الاحتياطي والموافقة. حالة `Printed` لا تسجل إلا بعد تأكيد مادي حقيقي من تكامل الطباعة.
+هذه Candidate للمراجعة وليست إصدار إنتاج. آخر بوابة محلية: 57/57 PASS، لكن TypeScript وVite Build لم يتحققا بسبب تعذر تنزيل الاعتماديات (`EAI_AGAIN`).

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { validateGoodsReceiptInput, validatePurchaseOrderInput, validateReceiptInspection } from '../src/utils/procurementValidation.js';
+const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
+assert.doesNotThrow(()=>validatePurchaseOrderInput({requisitionId:ids[0],supplierId:ids[1],quoteId:ids[2],number:'PO-001',currency:'EGP'}));
+assert.throws(()=>validatePurchaseOrderInput({requisitionId:'x',supplierId:ids[1],quoteId:ids[2],number:'PO-001',currency:'EGP'}));
+assert.doesNotThrow(()=>validateGoodsReceiptInput({poId:ids[0],warehouseId:ids[1],number:'GRN-001',lines:[{purchase_order_line_id:ids[2],received_quantity:2,remaining_quantity:2}]}));
+assert.throws(()=>validateGoodsReceiptInput({poId:ids[0],warehouseId:ids[1],number:'GRN-001',lines:[{purchase_order_line_id:ids[2],received_quantity:3,remaining_quantity:2}]}));
+assert.throws(()=>validateGoodsReceiptInput({poId:ids[0],warehouseId:ids[1],number:'GRN-001',lines:[{purchase_order_line_id:ids[2],received_quantity:-1}]}));
+assert.throws(()=>validateGoodsReceiptInput({poId:ids[0],warehouseId:ids[1],number:'GRN-001',lines:[{purchase_order_line_id:ids[2],received_quantity:1},{purchase_order_line_id:ids[2],received_quantity:1}]}));
+assert.doesNotThrow(()=>validateReceiptInspection(ids[0],[{line_id:ids[1],received_quantity:10,accepted_quantity:8,rejected_quantity:2}]));
+assert.throws(()=>validateReceiptInspection(ids[0],[{line_id:ids[1],received_quantity:10,accepted_quantity:8,rejected_quantity:1}]));
+assert.throws(()=>validateReceiptInspection(ids[0],[{line_id:ids[1],received_quantity:10,accepted_quantity:11,rejected_quantity:0}]));
+assert.throws(()=>validateReceiptInspection('bad',[{line_id:ids[1],accepted_quantity:1,rejected_quantity:0}]));
+assert.throws(()=>validateReceiptInspection(ids[0],[{line_id:ids[1],received_quantity:10,accepted_quantity:-1,rejected_quantity:2}]));
+assert.throws(()=>validateReceiptInspection(ids[0],[{line_id:ids[1],received_quantity:10,accepted_quantity:10,rejected_quantity:0,quality_notes:'x'.repeat(1001)}]));
+console.log('PASS: procurement IDs, open PO quantity ceiling, complete inspection disposition, and note-length guards.');

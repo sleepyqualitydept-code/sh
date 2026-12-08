@@ -1,0 +1,41 @@
+﻿source_workbook,source_sheet,source_row,source_model_name,source_product_type,bom_material_review_status,routing_review_status,owner_review_status,production_approval_text,source_height_cm,import_status
+Models BOM.xlsx,بيان المراجعه,3,سيلفر 24سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,24,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,4,جامبو 25 سم هارد,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,25,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,5,جولد سليبي 25 سم امريكي,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,28,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,6,كمفورت 28 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,28,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,7,فورسيزون 30 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,8,انفينتي 32 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,32,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,9,سليبي توب 34 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,34,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,10,بوكيت ميرا 25 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,25,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,11,بوكيت ريجستىي بيلو توب 30 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,12,بوكيت ليكزيس33سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,33,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,13,بوكيت ميمورى سليبى 33 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,33,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,14,نيوكلاسيك 26 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,26,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,15,ريلاكس 28 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,28,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,16,رومانس  33 سم,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,33,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,17,ميديكال 18 سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,18,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,18,ميديكال 22 سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,19,ميديكال 25سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,25,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,20,ميديكال 30 سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,21,ميديكال 35 سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,35,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,22,نيو ميديكال 25 سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,25,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,23,نيو ميديكال 30 سم,مراتب اسفنج,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,25,مخده 100سم,مفروشات,صحيح,يحتاج تعديل,مكتملة,معتمد,,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,26,خداديه 60.70,مفروشات,صحيح,يحتاج تعديل,مكتملة,معتمد,,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,27,ملتون 100سم,مفروشات,صحيح,يحتاج تعديل,مكتملة,معتمد,,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,28,Kidstrong,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,29,Durafirm,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,30,Smartcool,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,31,Total support,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,28,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,32,Essential,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,23,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,33,Superstrong,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,28,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,34,joy,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,35,Sensa,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,35,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,36,Rrstcalm,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,33,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,37,cooltech,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,38,Delight,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,22,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,39,Comfort Mattress fascin,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,33,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,40,Comfort Mattress Tranqui,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,41,Comfort Mattress Cuddle,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,42,Inwind Natural Latex 30 German,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review
+Models BOM.xlsx,بيان المراجعه,43,Inwind,مراتب سست,يحتاج تعديل,يحتاج تعديل,مكتملة,معتمد,30,draft_only_until_BOM_and_Routing_review

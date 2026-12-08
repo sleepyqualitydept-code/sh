@@ -32,6 +32,8 @@ import {
 } from 'lucide-react';
 import { Language, translations } from '../utils/translations.ts';
 import { batchesApi } from '../api/batchesApi.ts';
+import ProductionStageExecutionPanel from './ProductionStageExecutionPanel.tsx';
+import ProductionControlTower from './ProductionControlTower.tsx';
 
 interface ProductionViewProps {
   orders: any[];
@@ -97,6 +99,14 @@ export default function ProductionView({
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   // Selected Batch for Details View
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
+  useEffect(() => {
+    const state = location.state as { globalSearch?: { kind?: string; recordId?: string; query?: string } } | null;
+    const seed = state?.globalSearch;
+    if (!seed?.recordId) return;
+    if (seed.kind === 'order' && currentSubTab === 'orders') setSelectedOrderId(seed.recordId);
+    if (seed.kind === 'batch' && currentSubTab === 'batches') setSelectedBatchId(seed.recordId);
+  }, [location.key, location.state, currentSubTab]);
+
   const [batchDraftOrderId, setBatchDraftOrderId] = useState<string | null>(null);
   const [batchDraftQuantities, setBatchDraftQuantities] = useState<Record<string, string>>({});
   const [batchSubmitting, setBatchSubmitting] = useState(false);
@@ -876,7 +886,16 @@ export default function ProductionView({
                           {/* Cancel Order */}
                           {ord.status !== 'completed' && ord.status !== 'cancelled' && isManagerOrAdmin && (
                             <button
-                              onClick={() => onUpdateOrderStatus(ord.id, 'cancelled')}
+                              onClick={() => {
+                                const message = lang === 'ar'
+                                  ? 'سيتم إلغاء أمر الإنتاج وفك الكميات المحجوزة التي لم تُصرف تلقائيًا مع الاحتفاظ بسجل الحركات والكميات المصروفة. هل تريد المتابعة؟'
+                                  : 'This cancels the production order and automatically releases unissued reserved material, while preserving ledger history and already-issued quantities. Continue?';
+                                if (window.confirm(message)) {
+                                  void onUpdateOrderStatus(ord.id, 'cancelled').catch((error: any) => {
+                                    window.alert(error?.message || (lang === 'ar' ? 'تعذر إلغاء أمر الإنتاج.' : 'Could not cancel production order.'));
+                                  });
+                                }
+                              }}
                               className="px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200/50 rounded-lg"
                             >
                               {lang === 'ar' ? 'إلغاء الأمر' : 'Cancel'}
@@ -1174,6 +1193,7 @@ export default function ProductionView({
           ================================================== */}
       {currentSubTab === 'monitoring' && (
         <div className="space-y-6 animate-in fade-in duration-300">
+          <ProductionControlTower orders={orders} batches={batches} lang={lang} />
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
@@ -1486,6 +1506,8 @@ export default function ProductionView({
                     <span className="text-xs font-mono font-bold block mt-1 text-slate-700">{new Date(b.created_at).toLocaleDateString()}</span>
                   </div>
                 </div>
+
+                <ProductionStageExecutionPanel batch={b} currentRole={currentRole} lang={lang} />
 
                 {/* Serial list in Batch */}
                 <div className="space-y-3">

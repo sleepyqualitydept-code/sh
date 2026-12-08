@@ -1,0 +1,3 @@
+-- Read-only verification for v1.12.2.
+SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='inventory_transactions' AND column_name='production_order_line_id') AS issue_order_line_trace_exists, EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='inventory_transactions' AND column_name='routing_step_id') AS issue_routing_step_trace_exists, to_regprocedure('public.sleepee_v27_issue_reserved_material_at_step(uuid,numeric,text,uuid,uuid,uuid)') IS NOT NULL AS routing_issue_rpc_exists;
+SELECT count(*) AS untraced_reservation_issues FROM public.inventory_transactions WHERE transaction_type='reservation_issue' AND production_order_line_id IS NULL;

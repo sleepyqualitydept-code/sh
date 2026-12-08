@@ -27,6 +27,9 @@ export default function ReplacementsView({ replacements, cases, serials, brands:
   const navigate = useNavigate();
   const location = useLocation();
   const currentSubTab = location.pathname.split('/')[2] || 'requests';
+  const deepLinkQuery = new URLSearchParams(location.search).get('q') || '';
+  const [requestSearch, setRequestSearch] = useState(deepLinkQuery);
+  useEffect(() => setRequestSearch(deepLinkQuery), [deepLinkQuery]);
   const canRequestReplacement = ['Administrator', 'Customer Service User'].includes(currentRole);
   const canManageLifecycle = currentRole === 'Administrator';
   const [selectedCaseId, setSelectedCaseId] = useState('');
@@ -60,6 +63,12 @@ export default function ReplacementsView({ replacements, cases, serials, brands:
 
   const linkedServiceCaseIds = useMemo(() => new Set(replacements.map((r) => r.serviceCaseId).filter(Boolean)), [replacements]);
   const replacementCasesEligible = cases.filter((c) => c.type === 'replacement' && !linkedServiceCaseIds.has(c.id));
+  const filteredReplacements = useMemo(() => {
+    const query = requestSearch.trim().toLowerCase();
+    if (!query) return replacements;
+    return replacements.filter((item) => [item.request_number, item.caseNumber, item.caseId, item.originalSerialNumber, item.newSerialNumber, item.status]
+      .filter(Boolean).some((value) => String(value).toLowerCase().includes(query)));
+  }, [replacements, requestSearch]);
 
   const checkWarrantyValidity = (serialId: string): { active: boolean; valid: boolean; reason: string } => {
     if (!serials.some((serial) => serial.id === serialId)) {
@@ -155,7 +164,11 @@ export default function ReplacementsView({ replacements, cases, serials, brands:
       </div>}
 
       <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm space-y-4">
-        {replacements.length === 0 ? <div className="text-center py-10 text-slate-400 text-sm">{lang === 'ar' ? 'لا توجد طلبات استبدال.' : 'No replacement requests found.'}</div> : <div className="overflow-x-auto"><table className="w-full text-sm text-slate-600 text-right min-w-[1080px]"><thead><tr className="border-b border-slate-200 bg-slate-50/50 text-[11px] text-slate-500 font-bold"><th className="p-3">رقم الطلب</th><th className="p-3">رقم التذكرة</th><th className="p-3">{t.original_serial}</th><th className="p-3">{t.new_serial}</th><th className="p-3">{lang === 'ar' ? 'سبب الطلب' : 'Reason'}</th><th className="p-3">{t.status}</th><th className="p-3 text-center">{t.actions}</th></tr></thead><tbody className="divide-y divide-slate-100">{replacements.map((rep) => {
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <label className="text-xs font-semibold text-slate-600" htmlFor="replacement-request-search">{lang === 'ar' ? 'بحث في طلبات الاستبدال' : 'Search replacement requests'}</label>
+          <input id="replacement-request-search" value={requestSearch} onChange={(event) => setRequestSearch(event.target.value)} placeholder={lang === 'ar' ? 'رقم الطلب أو التذكرة أو السيريال أو الحالة' : 'Request, case, serial or status'} className="w-full sm:w-80 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        {filteredReplacements.length === 0 ? <div className="text-center py-10 text-slate-400 text-sm">{lang === 'ar' ? (replacements.length ? 'لا توجد طلبات مطابقة للبحث.' : 'لا توجد طلبات استبدال.') : (replacements.length ? 'No replacement requests match your search.' : 'No replacement requests found.')}</div> : <div className="overflow-x-auto"><table className="w-full text-sm text-slate-600 text-right min-w-[1080px]"><thead><tr className="border-b border-slate-200 bg-slate-50/50 text-[11px] text-slate-500 font-bold"><th className="p-3">رقم الطلب</th><th className="p-3">رقم التذكرة</th><th className="p-3">{t.original_serial}</th><th className="p-3">{t.new_serial}</th><th className="p-3">{lang === 'ar' ? 'سبب الطلب' : 'Reason'}</th><th className="p-3">{t.status}</th><th className="p-3 text-center">{t.actions}</th></tr></thead><tbody className="divide-y divide-slate-100">{filteredReplacements.map((rep) => {
           const warranty = checkWarrantyValidity(rep.originalSerialId);
           return <tr key={rep.id} className="hover:bg-slate-50/30 align-top">
             <td className="p-3 font-mono font-bold text-slate-800">{rep.request_number || rep.id}</td>
