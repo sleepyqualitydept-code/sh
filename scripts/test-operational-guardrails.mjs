@@ -18,7 +18,7 @@ assert.ok(dashboard.includes('awaiting print confirmation') && dashboard.include
 assert.ok(!dashboard.includes('USB Connection'), 'Dashboard must not assert an unverified USB connection.');
 assert.ok(dashboard.includes("onNavigateTo('/customer-service/cases')"), 'Customer service dashboard shortcut must use the registered absolute route.');
 assert.ok(!dashboard.includes("onNavigateTo('cs')"), 'Broken /cs dashboard navigation shortcut remains.');
-assert.ok(sidebar.includes('v2.1.5 RC'), 'Sidebar release marker is stale.');
+assert.ok(sidebar.includes('__APP_VERSION__') && sidebar.includes('displayVersion'), 'Sidebar release marker must use centralized application version metadata.');
 
 const exportSection = reports.split('// Export helper')[1]?.split('// Aggregation of orders by Brand')[0] || '';
 for (const field of ['customerName','customerPhone','customerGovernorate']) {

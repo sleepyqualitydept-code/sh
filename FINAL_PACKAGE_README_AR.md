@@ -1,27 +1,40 @@
-# Sleepee v2.2.1 — Machine / Routing / Engineering Change Candidate
+# Sleepee 2.4.0 — حزمة إعادة تصميم ERP الصناعية
 
-هذه نسخة مصدر كاملة مبنية على `SLEEPEE_v2.2.0_PHASE1_ENGINEERING_REVIEW_CANDIDATE`، وتضيف إدارة الماكينات والقدرات والورديات والتوقفات والبدائل، وربط الماكينة بمراحل Routing، ولقطات هندسية ثابتة، ودورة Engineering Change.
+**الإصدار:** `2.4.0-industrial-erp-ui-redesign.1`  
+**التصنيف:** تسليم تصميم ومصدر متكامل للمراجعة والقبول — ليس شهادة Production.
 
-## التشغيل المحلي
-1. فك الضغط.
-2. استخدم Node.js 22 أو أحدث وnpm 10 أو أحدث.
-3. انسخ `.env.example` إلى إعدادات بيئة محلية وأدخل `VITE_SUPABASE_URL` و`VITE_SUPABASE_ANON_KEY` من مشروع Supabase الصحيح. لا تضع الأسرار داخل الحزمة.
-4. نفذ `npm ci`.
-5. نفذ `npm run verify:all`.
-6. نفذ `npm run typecheck` ثم `npm run build` بعد اكتمال تثبيت الاعتماديات.
-7. راجع `PHASE1_STATUS_AR.md` و`docs/quality/SLEEPEE_V2_2_1_COMPLETE_AUDIT_AR.md` قبل أي نشر.
+## محتويات المصدر
+- مشروع React + TypeScript + Vite.
+- Supabase كخلفية وحيدة: PostgreSQL وAuth وRLS وStorage وRPC وRealtime.
+- إطار ERP موحد، لوحة مؤشرات، مركز مراقبة المصنع، تخطيط إنتاج رسومي، وتصميم موحد للوحدات التشغيلية والإدارية.
+- Blueprint واستمرارية وسجلات مراجعة وملفات SQL review-only واستعلام جرد Supabase للقراءة فقط.
 
-## قاعدة البيانات
-- ملفات `supabase/proposed-migrations` و`supabase/verification` و`supabase/operations` للمراجعة فقط.
-- Migration 037 تضيف machine-aware routing وEngineering Change ولقطات Production Version الثابتة.
-- لا تنقل ملفات `REVIEW_ONLY` إلى مجلد نشر تلقائي ولا تطبقها على Production. ابدأ بنسخة Staging ونسخة احتياطية قابلة للاستعادة.
+## التغيير الأساسي
+أُعيد تنظيم تجربة الاستخدام حول workspaces صناعية بدلاً من عرض شاشات CRUD منفصلة: سياق تنقل واضح، إجراءات حسب الدور، مؤشرات مبنية على مصادر فعلية، تخطيط موارد/أقسام/ماكينات، وواجهات أكثر اتساقًا في الهندسة والإنتاج والخامات والجودة والطباعة والضمان وخدمة العملاء والتقارير.
 
-## الحالة
-- 57/57 فحصًا محليًا ناجحًا.
-- 73 ملف مصدر اجتاز فحص الصياغة.
-- 37/37 Migration/Verification pairing.
-- `npm ci` تعذر في بيئة الإنشاء بسبب `EAI_AGAIN` إلى npm registry؛ لذلك TypeScript وVite Build غير متحققين.
-- Supabase live وRLS/Auth/Storage/Realtime والطباعة والأجهزة لم تختبر فعليًا.
-- بيانات المصنع و393 قرار مراجعة ما زالت تحتاج اعتمادًا بشريًا؛ لم تُخترع أي قيم.
+## دورة اختبار واحدة
+من جذر المشروع:
 
-هذه Candidate للمراجعة وليست شهادة تشغيل إنتاجي.
+```bash
+npm run release:acceptance
+```
+
+هذا الأمر يتولى `npm ci` ثم TypeScript semantic typecheck ثم Vite production build ثم جميع اختبارات regression/contract بالتسلسل. يتوقف عند أول فشل ويكتب الأدلة في `artifacts/final-validation/`.
+
+**لم يتم تنفيذ هذه الدورة على الإصدار 2.4.0 في بيئة التجهيز.** لا توجد نتيجة TypeScript أو Vite أو regression يمكن نسبتها إلى هذه النسخة حتى تشغيل الأمر.
+
+## Supabase وMigration
+- لم يُنفذ SQL على Supabase.
+- الملفات 001–038 مقترحات مراجعة فقط.
+- الملف الديناميكي 039 محجوز وغير قابل للتشغيل.
+- بعد نجاح اختبار المصدر، شغّل استعلام `SLEEPEE_RELEASE_SCHEMA_INVENTORY_READ_ONLY.sql` على قاعدة الهدف واحتفظ بنتيجة JSON.
+- لا يمكن إصدار Migration واحدة آمنة قبل مقارنة schema الحية وسجل migrations الفعلي، ووجود Backup قابل للاستعادة وتجربة Staging. أي Migration نهائية تصاغ للفروقات الفعلية فقط.
+- بعد تجميد عقود قاعدة البيانات، يمكن تعديل CSS/React/RTL والتنقل دون Migration ما لم تتغير العقود.
+
+## قيود وظيفية لم تُغلق بعد
+- تخطيط Gantt للقراءة فقط؛ لا سحب/إفلات أو إعادة جدولة حتى بناء ومراجعة RPC ذري.
+- بيانات BOM/Routing ومصادر الخامات تحتوي قرارات هندسية غير محسومة، ولا يجوز ملؤها بالتخمين.
+- لا يوجد اعتماد حي لـAuth/RLS/Storage/Realtime أو اختبار E2E أو Backup/Restore أو طابعة فعلية ضمن هذه الحزمة.
+
+## المرجع
+ابدأ من `README_START_HERE_AR.md` ثم `continuity/README_AR.md`. وفي جلسة جديدة، حزمة الاستمرارية المرفقة هي المرجع المستقل للحالة والقرارات.

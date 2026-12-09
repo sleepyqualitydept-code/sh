@@ -113,8 +113,8 @@ export default function ProductionWizardView(props: Props) {
   });
 
   return (
-    <div className="space-y-5" dir={ar ? 'rtl' : 'ltr'}>
-      <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-emerald-50 p-6 shadow-sm">
+    <div className="erp-production-wizard space-y-5" dir={ar ? 'rtl' : 'ltr'}>
+      <section className="erp-module-hero rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-emerald-50 p-6 shadow-sm">
         <div className="flex items-start gap-3"><div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700"><Factory className="h-7 w-7" /></div><div><h1 className="text-xl font-black text-slate-900">{ar ? 'معالج الإنتاج السريع' : 'Quick Production Wizard'}</h1><p className="mt-1 text-xs leading-6 text-slate-600">{ar ? 'مسار إرشادي فوق واجهات الإنتاج الحالية. ينتقل بين الخطوات بعد نجاح العملية وقابلية التحقق من الحالة؛ لا يتجاوز الاعتماد أو الطباعة الفعلية.' : 'A guided flow over existing production APIs. Progress follows successful operations and state checks; it never bypasses approval or physical print confirmation.'}</p></div></div>
         <div className="mt-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{steps.map((item) => { const Icon = item.icon; const current = step === item.number; const done = step > item.number; return <div key={item.number} className={`flex items-center gap-3 rounded-xl border p-3 ${current ? 'border-emerald-500 bg-emerald-600 text-white' : done ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500'}`}><div className={`flex h-8 w-8 items-center justify-center rounded-lg ${current ? 'bg-white/15' : 'bg-slate-100'}`}>{done ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}</div><div><div className="text-[10px] font-bold opacity-80">{ar ? `الخطوة ${item.number}` : `STEP ${item.number}`}</div><div className="text-xs font-black">{item.title}</div></div></div>; })}</div>
       </section>

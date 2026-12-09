@@ -4,8 +4,8 @@ import process from 'node:process';
 const checks = [
   ['Release structure and canonical contracts', 'scripts/verify-release.mjs'],
   ['Factory source staging audit', 'scripts/test-source-staging-audit.mjs'],
-  ['Label geometry', 'scripts/test-label-geometry.mjs'],
-  ['Source syntax transpilation', 'scripts/test-source-syntax.mjs'],
+  ['Label geometry', ['--disable-warning=ExperimentalWarning', '--experimental-strip-types', 'scripts/test-label-geometry.mjs']],
+  ['TypeScript source syntax check', 'scripts/test-source-syntax.mjs'],
   ['Supabase paginated reads', 'scripts/test-supabase-pagination.mjs'],
   ['Operational guardrails', 'scripts/test-operational-guardrails.mjs'],
   ['XLSX package generation', 'scripts/test-xlsx-export.mjs'],
@@ -63,13 +63,18 @@ const checks = [
   ['Authenticated-first core-table checks and RLS diagnostics', 'scripts/test-core-table-check-auth.mjs'],
   ['Centralized application version consistency', 'scripts/test-version-consistency.mjs'],
   ['Public warranty portal navigation and privacy', 'scripts/test-public-portal-navigation.mjs'],
+  ['Read-only release schema inventory contract', 'scripts/test-release-schema-inventory-read-only.mjs'],
+  ['Visual production planning workspace and read-only Gantt contracts', 'scripts/test-production-planning-workspace.mjs'],
+  ['Machine schedule overlap audit scenarios', 'scripts/test-production-schedule-audit.mjs'],
+  ['Unified industrial ERP shell and workspace contracts', 'scripts/test-industrial-erp-ui-contract.mjs'],
 ];
 
 let failed = 0;
 console.log('\nSLEEPEE CONSOLIDATED LOCAL VERIFICATION\n');
 for (const [label, file] of checks) {
   console.log(`\n[RUN] ${label}`);
-  const result = spawnSync(process.execPath, [file], { stdio: 'inherit', env: process.env });
+  const args = Array.isArray(file) ? file : [file];
+  const result = spawnSync(process.execPath, args, { stdio: 'inherit', env: process.env });
   if (result.status === 0) console.log(`[PASS] ${label}`);
   else {
     failed++;

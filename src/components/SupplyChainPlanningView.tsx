@@ -78,8 +78,8 @@ export default function SupplyChainPlanningView({ lang, currentRole }: Props) {
     { label: arText(lang,'الماكينات المسجلة','Registered machines'), value: data.machines.length, icon: Factory }
   ];
 
-  return <div className="space-y-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-    <div className="flex flex-wrap items-start justify-between gap-4">
+  return <div className="erp-supply-chain-center space-y-5" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <div className="erp-module-page-heading flex flex-wrap items-start justify-between gap-4">
       <div><div className="text-[11px] font-bold tracking-widest text-emerald-600 uppercase">Sleepee · Operations</div><h1 className="text-2xl font-black text-slate-900 mt-1">{arText(lang,'مركز تخطيط المواد وسلسلة الإمداد','Materials & Supply Chain Planning Center')}</h1><p className="text-sm text-slate-500 mt-2">{arText(lang,'رؤية تشغيلية مباشرة من Supabase؛ لا تُعرض بيانات افتراضية.','Live operational data from Supabase. No demo data is displayed.')}</p></div>
       <button onClick={() => void refresh()} disabled={busy} className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold flex items-center gap-2"><RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />{arText(lang,'تحديث البيانات','Refresh data')}</button>
     </div>

@@ -116,21 +116,21 @@ export default function DashboardView({
   const todayLabel = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
 
   return (
-    <div className="space-y-6">
-      {/* Title */}
-      <div className="flex justify-between items-center">
+    <div className="erp-dashboard space-y-5">
+      {/* Role-scoped operational cockpit header */}
+      <div className="erp-dashboard-page-head">
         <div>
           <h2 className="text-2xl font-bold text-slate-800 tracking-tight">{t.dashboard}</h2>
           <p className="text-sm text-slate-500 mt-1">{t.subTitle}</p>
         </div>
-        <div className="flex items-center gap-2 text-xs bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600 font-mono">
+        <div className="erp-dashboard-date">
           <Clock className="w-4 h-4 text-emerald-600" />
           <span>{todayLabel}</span>
         </div>
       </div>
 
       {/* Role-aware quick actions route only to workspaces allowed for the current role. */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <section className="erp-dashboard-quick-actions rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-800">{lang === 'ar' ? 'إجراءات سريعة' : 'Quick Actions'}</h3>
           <span className="text-[10px] text-slate-400">{lang === 'ar' ? 'حسب صلاحيات الدور' : 'Based on your role'}</span>
@@ -146,7 +146,7 @@ export default function DashboardView({
       </section>
 
       {/* Recent operational events come from the recipient-scoped notification stream; no mock/static activity is shown. */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <section className="erp-dashboard-activity rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-sm font-bold text-slate-800">{lang === 'ar' ? 'آخر العمليات' : 'Recent Operations'}</h3>
           <span className="text-[10px] text-slate-400">{lang === 'ar' ? 'من سجل الأحداث الفعلي' : 'From the operational event feed'}</span>
@@ -163,7 +163,7 @@ export default function DashboardView({
       </section>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="erp-dashboard-kpis grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Production KPIs are limited to roles with the production workspace. */}
         {canSeeProduction && <div 
           onClick={() => onNavigateTo('/production/orders')}

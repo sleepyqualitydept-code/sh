@@ -1,44 +1,49 @@
 # Sleepee Manufacturing, Warranty & Customer Service Platform
 
-**Current source package:** `2.2.3-auth-core-readiness.1`  
-**Release status:** Source Candidate — not production-certified.
+**Current source package:** `2.4.0-industrial-erp-ui-redesign.1`  
+**Release status:** Design-complete source candidate — pending one consolidated acceptance run and live Supabase reconciliation; not Production-certified.
 
 - Frontend: React + TypeScript + Vite
 - Backend: Supabase PostgreSQL, Auth, RLS, Storage, RPC and Realtime only
-- UI priority: Arabic RTL first; desktop-first workspace
+- UI: Arabic RTL-first, English LTR, desktop-first responsive ERP workspace
 - Canonical business reference: `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md`
 
 ## Start here
 
-1. Read `continuity/README_AR.md` for the exact handoff state.
-2. Read `RELEASE_NOTES_v2.2.3_AUTH_CORE_READINESS_AR.md`.
-3. Read `docs/quality/SLEEPEE_v2.2.3_AUTH_CORE_READINESS_AUDIT_AR.md`.
-4. Read `docs/quality/SLEEPEE_SOURCE_SCOPE_COMPLIANCE_AR.md` before expanding modules or changing business scope.
-5. Read `docs/deployment/SUPABASE_STAGING_AND_RELEASE_RUNBOOK_AR.md` before any database action.
+1. Read `README_START_HERE_AR.md`.
+2. Read `continuity/README_AR.md` and `continuity/blueprint/MASTER_CONTINUATION_BLUEPRINT_AR.md`.
+3. Read `RELEASE_NOTES_v2.4.0_INDUSTRIAL_ERP_UI_REDESIGN_AR.md`.
+4. Read `docs/quality/SLEEPEE_v2.4.0_INDUSTRIAL_ERP_UI_REDESIGN_AUDIT_AR.md`.
+5. Read `docs/deployment/SLEEPEE_FINAL_VALIDATION_AND_SCHEMA_RECONCILIATION_AR.md` before validation or any database action.
 
-## Current application areas
+## Current UI delivery
 
-The source contains manufacturing engineering, BOM/Routing revision controls, machine master and machine-aware routing, planning and manufacturing execution, material custody and inventory operations, quality/rework/scrap, serial governance, warranty, customer service, replacement workflows, printing, reports, notifications and administrative controls. Presence in source is not proof of live database deployment or end-to-end completion.
+The package contains a cross-workspace ERP design system, a unified role-aware app shell, redesigned dashboard and Factory Control Tower, a machine/department resource-oriented production planning board, and a consistent visual grammar across manufacturing engineering, production, supply chain, execution, serialization, printing, warranty, customer service, replacement, reporting and administration.
 
-## Database safety
+Planning Gantt is currently **read-only** and shows persisted Supabase schedule slots. It deliberately does not enable drag/reschedule until a safe atomic schedule RPC and its RLS/locking/capacity rules are reviewed.
 
-- SQL files in `supabase/proposed-migrations/` are review-only proposals, not an executable release migration.
-- The separate dynamic `039` security patch is isolated in `supabase/hold/` with a non-executable suffix. It must not be run as supplied.
-- A read-only Supabase preflight is in `supabase/operations/`.
-- No Supabase migration was applied by this package. A final migration bundle requires a fresh inventory of the actual target project, a verified backup/restore point, Staging rehearsal and explicit owner approval.
+## One-command source acceptance
 
-## Install and run
+Requirements: Node.js `22.12+`, npm `10+`.
 
-Requirements: Node.js 22+, npm 10+.
+From the repository root run only:
 
 ```bash
-npm ci
-# create a local .env from .env.example and supply the intended Supabase project values
-npm run dev
+npm run release:acceptance
 ```
 
-Never place a Supabase `service_role` key in the browser or in `VITE_*` variables.
+This command performs `npm ci`, then runs in order: TypeScript semantic typecheck → Vite production build → the full regression/contract suite. A failed stage stops the sequence. Evidence is written to `artifacts/final-validation/`.
 
-## Local verification
+The command has **not been run on this package in the packaging environment**. Do not infer that TypeScript or Vite passed.
 
-Run `npm run verify:all`, `npm run verify:release`, `npm run test:migration-pairing`, `npm run typecheck`, and `npm run build`. The first three passed in the packaging environment. Typecheck/build could not be executed there because project npm dependencies were unavailable. The precise results and limitations are recorded in `continuity/evidence/` and the audit report.
+## Database safety and single-migration plan
+
+- Proposed migration files `001–038` remain `REVIEW_ONLY`; their presence or pairing tests do not mean they were applied.
+- Dynamic patch `039` remains held in `supabase/hold/` and must not be executed.
+- Run the read-only inventory only after source acceptance passes: `supabase/operations/release-freeze/SLEEPEE_RELEASE_SCHEMA_INVENTORY_READ_ONLY.sql`.
+- A single target-specific migration can be prepared only after comparing the live inventory, actual migration history, verified backup/restore and Staging rehearsal.
+- Once the database contracts are frozen, React/CSS/RTL/navigation redesigns do not require migrations unless they change PostgreSQL, RPC, RLS, Storage or Realtime contracts.
+
+## Release limits
+
+No live Supabase migration, production deployment, physical printer acceptance, factory master-data approval, or Google AI Studio sync is claimed by this source package. Source/UI design delivery is distinct from Production certification.

@@ -34,6 +34,7 @@ import { Language, translations } from '../utils/translations.ts';
 import { batchesApi } from '../api/batchesApi.ts';
 import ProductionStageExecutionPanel from './ProductionStageExecutionPanel.tsx';
 import ProductionControlTower from './ProductionControlTower.tsx';
+import ProductionPlanningWorkspace from './ProductionPlanningWorkspace.tsx';
 
 interface ProductionViewProps {
   orders: any[];
@@ -459,10 +460,17 @@ export default function ProductionView({
   const printedBatchesCount = batches.filter(b => b.status === 'printed').length;
   const completedBatchesCount = batches.filter(b => b.status === 'completed').length;
 
+  // The planning landing page is a resource-first visual planner. Order authoring
+  // remains in the dedicated wizard and order workspace; the planner reads only
+  // persisted plan lines, machines and schedule slots from Supabase.
+  if (currentSubTab === 'planning' && !isReadOnly) {
+    return <ProductionPlanningWorkspace lang={lang} orders={orders} />;
+  }
+
   return (
-    <div className="space-y-6">
-      {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+    <div className="erp-production-center space-y-5">
+      {/* Production work center header */}
+      <div className="erp-module-header flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-emerald-50 rounded-2xl text-emerald-600 shrink-0">
             <Factory className="w-8 h-8" />
@@ -478,7 +486,7 @@ export default function ProductionView({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1.5 rounded-2xl w-fit self-start md:self-auto overflow-x-auto max-w-full">
+        <div className="erp-module-tabs flex items-center gap-1 bg-slate-100 p-1.5 rounded-2xl w-fit self-start md:self-auto overflow-x-auto max-w-full">
           {[
             { id: 'planning', label: lang === 'ar' ? 'لوحة التخطيط' : 'Planning Board', icon: Layers, visible: !isReadOnly },
             { id: 'orders', label: lang === 'ar' ? 'أوامر الإنتاج' : 'Production Orders', icon: Package, visible: true },

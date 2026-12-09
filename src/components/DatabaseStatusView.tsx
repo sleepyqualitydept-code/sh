@@ -43,7 +43,7 @@ export default function DatabaseStatusView({ lang }: DatabaseStatusViewProps) {
   const ar = lang === 'ar';
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="erp-database-status-center space-y-6 max-w-5xl mx-auto">
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">

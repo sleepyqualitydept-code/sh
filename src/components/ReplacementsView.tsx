@@ -125,8 +125,8 @@ export default function ReplacementsView({ replacements, cases, serials, brands:
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+    <div className="erp-replacement-center space-y-5">
+      <div className="erp-module-header flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div>
           <h2 className="text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2"><RefreshCw className="w-6 h-6 text-emerald-600" />{t.replacements}</h2>
           <p className="text-xs text-slate-500 mt-1">تنظيم ومراجعة طلبات الاستبدال مع حفظ الربط بين التذكرة والرقمين التسلسليين.</p>

@@ -1,44 +1,13 @@
-import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import path from 'node:path';
 import assert from 'node:assert/strict';
+import {
+  getDefaultElements,
+  getLabelElementGeometryErrors,
+  assertValidLabelDimensions
+} from '../src/utils/labelGeometry.ts';
 
-const root = process.cwd();
-const require = createRequire(import.meta.url);
-const tsModule = require('typescript');
-const ts = tsModule.default ?? tsModule;
-const Module = require('node:module');
-const sourcePath = path.join(root, 'src/api/labelTemplatesApi.ts');
-const source = fs.readFileSync(sourcePath, 'utf8');
-const compiledSource = ts.transpileModule(source, {
-  fileName: sourcePath,
-  reportDiagnostics: true,
-  compilerOptions: {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.CommonJS,
-    allowImportingTsExtensions: true
-  }
-});
-const compileErrors = (compiledSource.diagnostics || []).filter(d => d.category === ts.DiagnosticCategory.Error);
-assert.equal(compileErrors.length, 0, 'Label API must transpile without diagnostics');
-
-// The exported geometry helpers are pure. Stub only the Supabase client import so this test
-// can exercise them without network access, environment variables, or a deployed database.
-const originalLoad = Module._load;
-const testModule = new Module(sourcePath);
-testModule.filename = sourcePath;
-testModule.paths = Module._nodeModulePaths(path.dirname(sourcePath));
-Module._load = function(request, parent, isMain) {
-  if (request === '../lib/supabase.ts') return { supabase: null };
-  return originalLoad.call(this, request, parent, isMain);
-};
-try {
-  testModule._compile(compiledSource.outputText, sourcePath);
-} finally {
-  Module._load = originalLoad;
-}
-
-const { getDefaultElements, getLabelElementGeometryErrors, assertValidLabelDimensions } = testModule.exports;
+// Geometry helpers are deliberately independent from Supabase. Run with Node's
+// built-in TypeScript type stripping so this regression test does not depend
+// on the removed TypeScript compiler API.
 const validSizes = [
   [100, 50], [100, 80], [100, 100], [40, 25], [60, 30],
   [150, 80], [30, 20], [1, 1], [240, 300]

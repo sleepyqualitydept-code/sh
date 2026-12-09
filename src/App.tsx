@@ -103,6 +103,7 @@ function AppContent() {
   const [fontSize, setFontSize] = useState<number>(14);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
   // Authentication UI states
   const [isSignUpMode, setIsSignUpMode] = useState<boolean>(false);
@@ -152,6 +153,26 @@ function AppContent() {
   const t = translations[lang];
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Consistent workspace shortcuts: Ctrl/Cmd+K opens global search; Escape closes overlays.
+  useEffect(() => {
+    const handleWorkspaceShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isTyping = target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      } else if (event.key === 'Escape') {
+        setIsSearchOpen(false);
+        setIsSidebarOpen(false);
+      } else if (!isTyping && event.key === '/') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleWorkspaceShortcut);
+    return () => window.removeEventListener('keydown', handleWorkspaceShortcut);
+  }, []);
 
   // Global audit trail recorder
   const logAudit = async (action: string, details: string, recordId?: string, tableName = 'application') => {
@@ -436,10 +457,10 @@ function AppContent() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-sans dir-rtl" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-8 space-y-6">
+      <div className="sleepee-auth-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="sleepee-auth-card">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center text-white font-black text-2xl mx-auto shadow-lg shadow-emerald-600/30">
+            <div className="sleepee-auth-mark">
               S
             </div>
             <h1 className="text-xl font-bold text-slate-800">
@@ -537,11 +558,38 @@ function AppContent() {
     );
   }
 
+  const routeHeading = (() => {
+    const path = location.pathname;
+    const labels: Array<[string, string, string]> = [
+      ['/production/planning', 'تخطيط وجدولة الإنتاج', 'Production Planning'],
+      ['/production/orders', 'أوامر الإنتاج', 'Production Orders'],
+      ['/production/approvals', 'اعتمادات أوامر الإنتاج', 'Production Approvals'],
+      ['/production/batches', 'الدفعات والتنفيذ', 'Batches & Execution'],
+      ['/production/monitoring', 'مركز مراقبة المصنع', 'Factory Control Tower'],
+      ['/production/wizard', 'إنشاء أمر إنتاج', 'Production Order Wizard'],
+      ['/manufacturing-engineering', 'هندسة المنتج والتصنيع', 'Product Engineering'],
+      ['/engineering-review', 'مراجعة البيانات الهندسية', 'Engineering Review'],
+      ['/supply-chain', 'تخطيط المواد وسلسلة الإمداد', 'Materials & Supply Chain'],
+      ['/master-data', 'البيانات الأساسية', 'Master Data'],
+      ['/serialization', 'التتبع والأرقام التسلسلية', 'Serial Traceability'],
+      ['/printing', 'مركز الطباعة', 'Print Operations'],
+      ['/label-designer', 'تصميم الملصقات', 'Label Designer'],
+      ['/customer-service', 'خدمة العملاء', 'Customer Service'],
+      ['/warranty', 'إدارة الضمان', 'Warranty Management'],
+      ['/replacement', 'إدارة الاستبدال', 'Replacement Management'],
+      ['/reports', 'التقارير والتحليلات', 'Reports & Analytics'],
+      ['/admin', 'الإدارة والصلاحيات', 'Administration'],
+      ['/system/database-status', 'حالة قاعدة البيانات', 'Database Status'],
+      ['/verify', 'بوابة التحقق العامة', 'Public Verification'],
+      ['/dashboard', 'مركز المعلومات', 'Workspace Overview'],
+    ];
+    const match = labels.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+    return match ? (lang === 'ar' ? match[1] : match[2]) : (lang === 'ar' ? 'مساحة العمل' : 'Workspace');
+  })();
+
   return (
-    <div 
-      className={`min-h-screen font-sans flex flex-col transition-colors ${
-        isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-800'
-      }`}
+    <div
+      className={`sleepee-app-shell ${isDarkMode ? 'theme-dark' : 'theme-light'}`}
       style={{ fontSize: `${fontSize}px` }}
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
     >
@@ -555,12 +603,13 @@ function AppContent() {
         }}
       />
 
-      <header className={`border-b h-16 px-6 flex items-center justify-between shrink-0 shadow-sm transition-colors ${
-        isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-      }`}>
-        <div className="flex items-center gap-4">
+      <header className="sleepee-topbar">
+        <div className="sleepee-topbar-context">
+          <button type="button" className="sleepee-mobile-menu" onClick={() => setIsSidebarOpen(true)} aria-label={lang === 'ar' ? 'فتح القائمة' : 'Open navigation'}>
+            <Menu className="h-5 w-5" />
+          </button>
           <div className="flex items-center gap-2">
-            <Building className="w-5 h-5 text-emerald-600" />
+            <span className="sleepee-brand-mark"><Building className="h-4 w-4" /></span>
             <span className="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">
               {lang === 'ar' ? 'منصة سليبي للإنتاج والضمان 360' : 'Sleepee Platform Workspace'}
             </span>
@@ -569,53 +618,66 @@ function AppContent() {
           <span className="text-xs text-slate-500 font-medium hidden md:inline">
             {lang === 'ar' ? 'الشركة العربية لصناعة مراتب السوست والإسفنج' : 'Arabian Spring & Foam Mfg.'}
           </span>
+          <div className="sleepee-breadcrumbs">
+            <span>{lang === 'ar' ? 'مساحة العمل' : 'Workspace'}</span>
+            <span className="sleepee-breadcrumb-divider">/</span>
+            <b>{routeHeading}</b>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="sleepee-topbar-actions">
           <button
             onClick={() => setIsSearchOpen(true)}
-            className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-colors"
+            className="sleepee-command-search"
           >
             <Search className="w-3.5 h-3.5 text-emerald-600" />
             <span className="hidden sm:inline">{lang === 'ar' ? 'بحث شامل (سيريال، أمر، هاتف)...' : 'Global Search...'}</span>
             <kbd className="hidden md:inline-block px-1.5 py-0.5 bg-white dark:bg-slate-900 text-[10px] font-mono border rounded text-slate-400">
-              ⌘K
+              Ctrl K
             </kbd>
           </button>
+
+          <span
+            className={`sleepee-connection-state ${dbHealth?.hasCoreTables ? 'is-available' : 'is-unverified'}`}
+            title={dbHealth?.hasCoreTables
+              ? (lang === 'ar' ? 'تم التحقق من إمكانية الوصول إلى الجداول الأساسية فقط' : 'Core-table access verified only')
+              : (lang === 'ar' ? 'لم يتم التحقق من إمكانية الوصول إلى الجداول الأساسية' : 'Core-table access is not verified')}
+          >
+            <i />
+            <span>{dbHealth?.hasCoreTables
+              ? (lang === 'ar' ? 'مصدر البيانات متاح' : 'Data source available')
+              : (lang === 'ar' ? 'الاتصال غير متحقق' : 'Connection unverified')}</span>
+          </span>
 
           <NotificationsBell userId={user?.id || null} lang={lang} />
 
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
-            className="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-xl text-slate-600 dark:text-slate-300 transition-colors"
+            className="sleepee-icon-button"
           >
             {isDarkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-indigo-600" />}
           </button>
 
           <button
             onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-            className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+            className="sleepee-language-button"
           >
             <Globe className="w-4 h-4 text-emerald-600" />
             <span>{lang === 'ar' ? 'English' : 'العربية'}</span>
           </button>
 
           {user && (
-            <div className="relative group">
-              <div className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition-colors">
+            <div className="sleepee-user-menu group">
+              <button type="button" className="sleepee-user-trigger" aria-haspopup="true" aria-label={lang === 'ar' ? 'قائمة المستخدم' : 'User menu'}>
                 <User className="w-4 h-4 text-emerald-600" />
-                <span>{user.fullName || user.email.split('@')[0]}</span>
-                <span className="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-md text-[10px]">
-                  {user.role}
-                </span>
+                <span className="sleepee-user-copy"><b>{user.fullName || user.email.split('@')[0]}</b><small>{user.role}</small></span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              </div>
+              </button>
 
-              <div className={`absolute ${lang === 'ar' ? 'left-0' : 'right-0'} mt-1 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1.5 z-50 text-xs hidden group-hover:block transition-all`}>
+              <div className="sleepee-user-dropdown">
                 <button
                   onClick={signOut}
-                  className="w-full text-right px-4 py-2 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 font-bold flex items-center gap-2"
-                  style={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
+                  className="w-full px-4 py-2 text-red-600 font-bold flex items-center gap-2"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign Out'}</span>
@@ -627,14 +689,17 @@ function AppContent() {
       </header>
 
       {/* Main Workspace Frame with React Router DOM Routes */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="sleepee-body-frame">
         <Sidebar
           lang={lang}
           userRole={user?.role || 'Unassigned'}
+          mobileOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
         />
+        {isSidebarOpen && <button type="button" className="sleepee-mobile-backdrop" aria-label={lang === 'ar' ? 'إغلاق القائمة' : 'Close navigation'} onClick={() => setIsSidebarOpen(false)} />}
 
-        <main className={`flex-1 p-6 overflow-y-auto ${isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-800'}`}>
-          <div className="max-w-7xl mx-auto space-y-6">
+        <main className={`sleepee-content ${isDarkMode ? 'is-dark' : ''}`}>
+          <div className={`sleepee-content-inner ${location.pathname === '/production/planning' ? 'is-wide' : ''}`}>
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               
@@ -763,10 +828,8 @@ function AppContent() {
         </main>
       </div>
 
-      <footer className={`border-t py-4 text-center text-xs transition-colors ${
-        isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-white border-slate-200 text-slate-500'
-      }`}>
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-2.5">
+      <footer className={`sleepee-footer ${isDarkMode ? 'is-dark' : ''}`}>
+        <div className="sleepee-footer-inner">
           <div className="flex items-center gap-2 font-bold">
             <Factory className="w-4 h-4 text-emerald-600" />
             <span>{lang === 'ar' ? 'الشركة العربية لصناعة مراتب السوست والإسفنج ذ.م.م' : 'Arabian Spring & Foam Mattresses Mfg. Company LTD'}</span>

@@ -7,11 +7,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Database, Factory, Hash, Printer, Sliders, ShieldCheck,
   Users, FileBarChart2, Settings, Globe, ChevronDown, ChevronRight, Layers,
-  ClipboardList, Workflow, Headphones, PackageCheck
+  ClipboardList, Workflow, Headphones, PackageCheck, X
 } from 'lucide-react';
 import { Language, translations } from '../utils/translations.ts';
 
-interface SidebarProps { lang: Language; userRole?: string; }
+interface SidebarProps { lang: Language; userRole?: string; mobileOpen?: boolean; onClose?: () => void; }
 interface RouteItem { id: string; label: string; path: string; roles: string[]; }
 interface Workspace { id: string; label: string; icon: React.ComponentType<any>; defaultPath: string; subRoutes: RouteItem[]; }
 
@@ -30,8 +30,9 @@ function workspaceForPath(pathname: string): string {
   return 'dashboard';
 }
 
-export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps) {
+export default function Sidebar({ lang, userRole = 'Unassigned', mobileOpen = false, onClose }: SidebarProps) {
   const t = translations[lang];
+  const displayVersion = __APP_VERSION__.split('-')[0];
   const navigate = useNavigate();
   const location = useLocation();
   const currentWorkspace = workspaceForPath(location.pathname);
@@ -97,14 +98,15 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
     .filter((workspace) => workspace.subRoutes.length > 0);
 
   return (
-    <aside className="w-72 bg-slate-900 border-r border-slate-800 flex flex-col h-full shrink-0 select-none text-slate-300">
-      <div className="p-5 border-b border-slate-800 flex flex-col gap-2">
+    <aside className={`sleepee-sidebar w-72 ${mobileOpen ? 'is-open' : ''}`}>
+      <div className="sleepee-sidebar-brand">
+        <button type="button" className="sleepee-sidebar-close" onClick={onClose} aria-label={lang === 'ar' ? 'إغلاق القائمة' : 'Close navigation'}><X className="h-4 w-4" /></button>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/20">S</div>
           <div>
             <h1 className="text-base font-bold text-white tracking-tight leading-none flex items-center gap-1.5">
               <span>{lang === 'ar' ? 'سـلـيـبـي' : 'Sleepee'}</span>
-              <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono rounded">v2.1.5 RC</span>
+              <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono rounded" title={__APP_VERSION__}>v{displayVersion}</span>
             </h1>
             <span className="text-[10px] text-slate-400 font-medium leading-none block mt-1.5 truncate max-w-[180px]">
               {lang === 'ar' ? 'الشركة العربية لصناعة مراتب السوست والإسفنج' : 'Arabian Spring & Foam Mattresses Mfg. Company LTD'}
@@ -121,7 +123,7 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
           return (
             <div key={workspace.id} className="space-y-0.5">
               <button
-                onClick={() => { navigate(workspace.defaultPath); setExpanded((prev) => ({ ...prev, [workspace.id]: !prev[workspace.id] })); }}
+                onClick={() => { navigate(workspace.defaultPath); setExpanded((prev) => ({ ...prev, [workspace.id]: !prev[workspace.id] })); onClose?.(); }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${active ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 font-bold' : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'}`}
                 style={{ textAlign: lang === 'ar' ? 'right' : 'left' }}
               >
@@ -133,7 +135,7 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
                   {workspace.subRoutes.map((route) => {
                     const isSubActive = route.path === '/dashboard' ? location.pathname.startsWith('/dashboard') : location.pathname === route.path || location.pathname.startsWith(`${route.path}/`) || (route.id === 'master-data' && location.pathname.startsWith('/master-data')) || (route.id === 'planning' && location.pathname.startsWith('/production/planning')) || (route.id === 'orders' && location.pathname.startsWith('/production/orders')) || (route.id === 'batches' && (location.pathname.startsWith('/production/batches') || location.pathname.startsWith('/production/monitoring')));
                     return (
-                      <button key={route.id} onClick={() => navigate(route.path)} className={`w-full px-3 py-2 rounded-lg text-[11px] transition-all flex items-center gap-2 ${isSubActive ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`} style={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
+                      <button key={route.id} onClick={() => { navigate(route.path); onClose?.(); }} className={`w-full px-3 py-2 rounded-lg text-[11px] transition-all flex items-center gap-2 ${isSubActive ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`} style={{ textAlign: lang === 'ar' ? 'right' : 'left' }}>
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSubActive ? 'bg-emerald-400' : 'bg-slate-700'}`} /><span className="truncate">{route.label}</span>
                       </button>
                     );
@@ -145,7 +147,7 @@ export default function Sidebar({ lang, userRole = 'Unassigned' }: SidebarProps)
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-800 space-y-2">
+      <div className="sleepee-sidebar-footer">
         <div className="flex items-center gap-2 px-2 text-[10px] text-slate-500"><Layers className="w-3.5 h-3.5" /><span>{lang === 'ar' ? 'مراكز تشغيل موحدة · وحدات داخلية مستقلة' : 'Consolidated workspaces · modular internals'}</span></div>
         <div className="px-2 text-[9px] text-slate-600 font-mono">Sleepee · Supabase Workspace</div>
       </div>

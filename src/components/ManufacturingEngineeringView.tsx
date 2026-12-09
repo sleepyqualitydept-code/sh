@@ -514,8 +514,8 @@ export default function ManufacturingEngineeringView({ models, brands, currentRo
   const routingReadiness = assessRoutingReleaseReadiness(routingSteps, machineMaster);
 
   return (
-    <div className="space-y-5" dir={ar ? 'rtl' : 'ltr'}>
-      <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-emerald-50 p-6 shadow-sm">
+    <div className="erp-engineering-center space-y-5" dir={ar ? 'rtl' : 'ltr'}>
+      <section className="erp-module-hero rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-emerald-50 p-6 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3"><div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700"><Factory className="h-7 w-7" /></div><div><h1 className="text-xl font-black text-slate-900">{ar ? 'هندسة المنتج والتصنيع' : 'Product Engineering & Manufacturing'}</h1><p className="mt-1 max-w-3xl text-xs leading-6 text-slate-600">{ar ? 'إدارة مواصفات الموديل ومسودات BOM وRouting. مصدر البيانات Supabase؛ لا توجد قوائم تشغيلية وهمية أو استيراد تلقائي لملفات Excel.' : 'Manage model specifications and draft BOM/routing versions using Supabase as the source of truth. No mock operational data or automatic workbook import is used.'}</p></div></div>
           <div className="min-w-[260px]"><label className={labelClass}>{ar ? 'الموديل' : 'Model'}</label><select className={inputClass} value={modelId} onChange={(e) => setModelId(e.target.value)} disabled={!models.length}><option value="">{ar ? 'اختر موديلًا من قاعدة البيانات' : 'Select a database model'}</option>{models.map((m) => <option key={m.id} value={m.id}>{m.name_ar || m.name_en || m.name} — {brands.find((b) => b.id === (m.brand_id || m.brandId))?.name_ar || ''}</option>)}</select></div>

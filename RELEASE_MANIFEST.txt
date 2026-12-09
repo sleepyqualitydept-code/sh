@@ -1,44 +1,101 @@
-SLEEPEE v2.2.3-auth-core-readiness.1 SOURCE CANDIDATE
+SLEEPEE 2.4.0-industrial-erp-ui-redesign.1 — INDUSTRIAL ERP WORKSPACE REDESIGN
 
-Package version: 2.2.3-auth-core-readiness.1
-Base: SLEEPEE v2.2.2 SECURITY HARDENING SOURCE CANDIDATE
+Package version: 2.4.0-industrial-erp-ui-redesign.1
+Base: SLEEPEE v2.3.0 industrial planning source candidate
+Release status: DESIGN-COMPLETE SOURCE CANDIDATE / NOT PRODUCTION CERTIFIED
+
+New work in this candidate:
+- Delivered unified role-aware ERP shell: command header, route context, global search shortcut, notifications, user menu, responsive navigation, footer and centralized app version.
+- Reworked dashboard presentation as an operational cockpit with role-aware actions and database-backed event feed.
+- Added core data source reachability hint with deliberately narrow wording; it does not claim full DB/application health.
+- Reworked Production Planning as a department/machine resource workbench: weekly persisted-slot Gantt, department booked-hour distribution, resource status, selected-machine details, plan backlog, filters and schedule exceptions. Gantt remains read-only.
+- Reworked Factory Control Tower around recorded production events, department activity and BOM/material reconciliation RPC.
+- Applied shared visual grammar across manufacturing engineering, BOM/Routing, supply chain, production orders/batches, wizard, serialization, printing/label design, warranty, customer service, replacements, reports, master data and administration.
+- Added responsive RTL/LTR and light/dark styles, keyboard search shortcut, and a UI contract test included in verify:all.
+- Added one-command `npm run release:acceptance`: npm ci, TypeScript semantic typecheck, Vite build and full regression/contract suite, sequentially and fail-fast.
+- No intentional changes to Supabase business schema/contracts, authorization roles, BOM data, routing data or factory master data.
+
+Validation status for this package:
+- TypeScript semantic typecheck: NOT RUN on 2.4.0.
+- Vite production build: NOT RUN on 2.4.0.
+- Full regression/contract suite: NOT RUN on 2.4.0.
+- Live Supabase schema inventory / Auth / RLS / Storage / Realtime / E2E: NOT RUN.
+- Backup/restore, staging rehearsal and physical printer: NOT RUN.
+- No SQL migration was executed.
+
+SQL disposition:
+- Proposed migrations 001–038 remain REVIEW_ONLY.
+- Dynamic patch 039 remains held and must not be executed.
+- Run the read-only schema inventory only after source acceptance passes. Prepare one target-specific migration only from verified live differences, after backup/restore and staging rehearsal.
+
+Known operating boundaries:
+- Planning Gantt is read-only until an atomic scheduling RPC and locking/capacity/RLS rules are reviewed.
+- Booked-hour shares are not rated-capacity utilization.
+- Factory BOM/Routing/master-data approvals remain separate blockers and must not be inferred or seeded.
+- Scope conflict around Procurement/Warehouse/Supply Chain remains unresolved; existing capabilities are not deleted or expanded by this release.
+
+Release decision: design source package delivered for one consolidated acceptance cycle; not Production-certified.
+
+--- Historical release manifest entries follow. ---
+
+SLEEPEE 2.3.0-industrial-planning-candidate.2 — INDUSTRIAL PLANNING WORKSPACE CANDIDATE
+
+Package version: 2.3.0-industrial-planning-candidate.2
+Base: SLEEPEE v2.2.3-auth-core-readiness.2 source
+Release status: SOURCE CANDIDATE / NOT PRODUCTION CERTIFIED
+
+New work in this candidate:
+- Replaced the spreadsheet-style production planning landing page with an Arabic RTL-first industrial planning workspace.
+- Added a weekly machine-resource Gantt view based exclusively on persisted production_schedule_slots; active same-machine overlaps are highlighted, and a read-only exceptions register includes blocked slots and bookings against non-active machines.
+- Added database-backed plan-line backlog, current machine status, slot status, exception counts and machine-hour visibility.
+- Added optional machine shift-calendar and downtime reads; the UI exposes the existence of those records but does not fabricate rated capacity or calculate utilization without a validated factory-timezone contract.
+- Engineering Production Version state is exposed alongside the unscheduled planning queue.
+- Added independent paginated read paths for plans, plan lines, machines, schedule slots, machine shift patterns and downtime so one missing planning object does not hide every available source.
+- Added explicit warning states for unavailable data sources; missing records are never represented as operational zeroes.
+- Kept the planning view read-only because no reviewed atomic schedule create/reschedule RPC exists in the current source contract.
+- Added 28 planning-board contract assertions covering actual data sources, read-only boundaries, Gantt timing, overlaps, exceptions, calendar records and engineering-version visibility; included them in the consolidated verification suite.
+- Added a pure, isolated `findMachineScheduleOverlaps` audit and 8 executable scenario assertions; three-way overlap pairs and completed/cancelled exclusion are tested.
+- Kept business schema unchanged; no migration was introduced for this visual-only workspace.
+
+Previously present release contents are retained below.
+
+SLEEPEE 2.2.3-auth-core-readiness.2 SOURCE CANDIDATE
+
+Package version: 2.2.3-auth-core-readiness.2
+Base: SLEEPEE 2.2.3-auth-core-readiness.1 source candidate
 Status: SOURCE CANDIDATE / NOT PRODUCTION CERTIFIED
 
 Changes in this candidate:
-- Supabase Auth session is restored before any RLS-protected core-table access diagnostic.
-- Profile and role lookup occurs after session restoration.
-- Role-scoped six-table checks are skipped for unassigned accounts.
-- Per-table diagnostics distinguish verified, RLS/permission denied, authentication required, not found/exposed, network unavailable and query errors.
-- Database failure screen no longer blocks signed-out users from reaching login and allows local sign-out recovery.
-- Application workspace arrays are cleared when the signed-in user scope changes.
-- Removed the obsolete instruction to run a non-existent master-data seed SQL; master data must come from approved factory source records.
-- Added a public-portal return-to-application control; the root route still enforces the existing Auth/RLS application flow.
-- Application version is injected from package.json and checked against lockfile and metadata.
-- Added focused Auth/Core diagnostics and version-consistency tests.
-- Preserved the old project as reference-only; no legacy data layer was imported.
+- Fixed TypeScript 7 incompatibility in local verification scripts by removing use of the legacy TypeScript Compiler API.
+- Extracted pure label geometry into src/utils/labelGeometry.ts and made the geometry test run through Node built-in TypeScript type stripping.
+- Changed TypeScript syntax gate to tsc --noEmit --noCheck using a temporary syntax-only config; this is not semantic typechecking.
+- Replaced the hard-coded v2.1.5 RC sidebar badge with the centralized package/Vite version.
+- Updated the operational guardrail and version-consistency tests for the dynamic release marker.
+- Updated CI so source audit, TypeScript typecheck and Vite production build run independently after successful npm ci, even if regression checks fail.
+- Updated minimum Node engine to >=22.12.0 to align with the locked Vite engine.
+- Added schema freeze policy and read-only Supabase schema inventory query for a future single target-specific migration.
 
-Local verification results (actual commands run):
-- `node scripts/verify-all.mjs`: 61/61 PASS.
-- `node scripts/test-source-syntax.mjs`: 73 source files transpiled; 0 syntax errors (global TypeScript 5.8.3).
-- `node scripts/verify-release.mjs`: PASS.
-- `node scripts/test-migration-pairing.mjs`: PASS; 38 migrations paired with 38 verification scripts (001-038).
-- `node scripts/test-core-table-check-auth.mjs`: PASS; 23 assertions.
-- `node scripts/test-version-consistency.mjs`: PASS; 6 assertions.
-- `node scripts/test-public-portal-navigation.mjs`: PASS; 5 assertions.
-- `npm run typecheck`: NOT VERIFIED; npm dependencies were unavailable, and the global compiler reported missing `vite/client` type definitions.
-- `npm run build`: NOT VERIFIED; Vite dependencies were not installed.
+Local results (packaging runtime):
+- verify:all: 64/64 PASS.
+- source syntax parse: 76 files / 0 syntax errors using global TypeScript 5.8.3 with noCheck.
+- label geometry: PASS (9 valid sizes, 99 geometry elements, 5 invalid sizes rejected, out-of-bounds rejected).
+- verify:release: PASS.
+- migration pairing: 38/38 PASS for IDs 001-038.
+- Auth/Core diagnostics: 23 assertions PASS.
+- version consistency: 8 assertions PASS.
+- factory source staging: STRUCTURE_VALID_SOURCE_APPROVAL_BLOCKED.
 
-External execution and integration:
-- Supabase migrations 001-039: NOT EXECUTED by this package.
-- Live Supabase Auth/RLS/Storage/Realtime: NOT VERIFIED.
-- Backup/restore drill: NOT VERIFIED.
-- Browser end-to-end testing: NOT VERIFIED.
-- Physical printer/Browser Print: NOT VERIFIED.
-- GitHub push / Google AI Studio synchronization: NOT PERFORMED.
+Not verified:
+- TypeScript semantic typecheck: NOT VERIFIED (vite/client package missing in packaging runtime).
+- Vite production build: NOT VERIFIED (Vite dependency not installed in packaging runtime).
+- Live Supabase / RLS / Storage / Realtime / Staging E2E / Backup restore / physical printer: NOT VERIFIED.
+- The GitHub Actions run for the previous commit failed 59/61 because two tests called the removed TypeScript 7 Compiler API. The repaired files in this package have not yet been pushed for a fresh GitHub Actions run.
 
 SQL disposition:
-- Proposed migrations 001-038 remain review-only and must be reconciled with a live schema inventory.
-- Migration 039 is held as an unreconciled dynamic patch and must not be executed.
-- No final consolidated migration is included because the live database state has not been freshly inspected.
+- Proposed migrations 001-038 remain REVIEW_ONLY.
+- Dynamic patch 039 remains held and must not be executed.
+- No final consolidated executable migration is included. The target database requires a fresh read-only schema inventory, verified backup/restore, Staging rehearsal and explicit owner approval before a target-specific upgrade script can be issued.
 
-Release decision: SOURCE CANDIDATE ONLY. This package is suitable for source review and GitHub synchronization, not a claim of production readiness or authorization to run SQL.
+Visual scope boundary: the 2.3.0 candidate redesigns the Production Planning landing workspace only. It does not represent a visual redesign of every manufacturing, execution, warehouse, quality, engineering, warranty or customer-service screen.
+
+Release decision: SOURCE CANDIDATE ONLY. This package is not production-ready and is not an authorization to run SQL.

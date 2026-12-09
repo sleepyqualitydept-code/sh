@@ -293,7 +293,7 @@ export default function CustomerServiceView({
     );
   };
   return (
-    <div className="space-y-6">
+    <div className="erp-customer-service-center space-y-5">
       {/* Header & Sub-Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div>

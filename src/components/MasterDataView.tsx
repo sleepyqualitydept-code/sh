@@ -99,7 +99,7 @@ export default function MasterDataView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="erp-master-data-center space-y-5">
       {/* Master Data Completeness Warning */}
       {(brands.length === 0 || models.length === 0 || categories.length === 0) && (
         <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-center gap-3 text-amber-800">

@@ -1,7 +1,7 @@
 # مصفوفة الالتزام بالمصدر المعتمد ونطاق المشروع
 
 **المصدر الحاكم:** `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md`  
-**المصدر البرمجي:** `2.2.3-auth-core-readiness.1`  
+**المصدر البرمجي:** `2.4.0-industrial-erp-ui-redesign.1`  
 **الحالة:** PARTIALLY COMPLIANT / SOURCE CANDIDATE
 
 ## 1. التقنية
@@ -52,3 +52,10 @@
 بوابة الضمان العامة الحالية تستعلم عن طريق الرقم التسلسلي عبر `public_verify_warranty(p_serial_number)` فقط. لا توجد في `publicPortalApi.ts` وظيفة عامة للبحث بالاسم/الهاتف. لا يجوز إضافة قراءة anon مباشرة من جدول `customers` أو إرجاع بيانات العميل. يلزم RPC مخصص محدود المخرجات، ومطابقة بيانات مناسبة، وحدود لمحاولات التخمين/الإساءة، واختبار أمني قبل إضافة هذا التبويب.
 
 **التصنيف:** CUSTOMER-DATA PUBLIC LOOKUP — BLOCKED PENDING SECURITY DESIGN AND APPROVED RPC.
+
+
+## 7. ملاحظة إعادة التصميم 2.4.0
+- تمت إعادة تصميم إطار التطبيق ولوحة المؤشرات ومركز مراقبة المصنع ومركز تخطيط الإنتاج وتوحيد العرض المرئي لبقية workspaces.
+- هذا تغيير Presentation/UI؛ لا يثبت وحده اكتمال الوظائف الحية أو القبول التشغيلي.
+- دورة TypeScript/Vite/regression الموحدة `npm run release:acceptance` لم تُنفذ على 2.4.0 بعد.
+- مخطط Supabase لم يتغير عمدًا في هذا الإصدار. جرد القاعدة الحية ومقارنة Migrations ما زالا مطلوبين قبل أي Migration تنفيذية.

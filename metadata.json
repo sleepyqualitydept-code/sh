@@ -1,13 +1,21 @@
 {
   "project": "Sleepee Manufacturing, Warranty & Customer Service Platform",
-  "version": "2.2.3-auth-core-readiness.1",
-  "status": "SOURCE_CANDIDATE_NOT_PRODUCTION_CERTIFIED",
-  "latest_change": "Authenticated-first Supabase core-table diagnostics, privacy-preserving portal return navigation, centralized application version and release evidence; no business schema or business-rule changes",
+  "version": "2.4.0-industrial-erp-ui-redesign.1",
+  "status": "DESIGN_COMPLETE_AWAITING_ONE_COMMAND_SOURCE_ACCEPTANCE_AND_LIVE_SCHEMA_RECONCILIATION",
+  "latest_change": "Unified ERP UI redesign across all workspaces: command shell, role-aware navigation, operational dashboard, database-backed factory control tower, industrial machine/department planning Gantt and consistent cross-module design system. No intentional Supabase schema change; planning Gantt remains read-only until safe atomic scheduling RPC is approved.",
   "external_execution": {
     "supabase_migration": "NOT_APPLIED",
     "github_push": "NOT_PERFORMED",
     "google_ai_studio_sync": "NOT_PERFORMED",
     "live_supabase_auth_rls_storage_realtime": "NOT_VERIFIED",
     "physical_printer_test": "NOT_VERIFIED"
+  },
+  "validation": {
+    "npm_ci": "NOT_RUN_ON_THIS_RELEASE_PACKAGE",
+    "typescript_typecheck": "NOT_RUN_ON_THIS_RELEASE_PACKAGE",
+    "vite_build": "NOT_RUN_ON_THIS_RELEASE_PACKAGE",
+    "full_regression_suite": "NOT_RUN_ON_THIS_RELEASE_PACKAGE",
+    "live_supabase_schema_inventory": "NOT_RUN",
+    "backup_restore_and_staging": "NOT_VERIFIED"
   }
 }

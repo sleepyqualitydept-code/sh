@@ -2,11 +2,11 @@
 
 **المشروع:** Sleepee Manufacturing, Warranty & Customer Service Platform  
 **المرجع المعماري الحاكم:** `docs/reference/Sleepee_Single_Source_Of_Truth_v1.0_Portable_Reference.md`  
-**خط الأساس الحالي:** `2.2.3-auth-core-readiness.1`  
-**الحالة:** Source Candidate / not Production Certified
+**خط الأساس الحالي:** `2.4.0-industrial-erp-ui-redesign.1`  
+**الحالة:** Design-complete source candidate / pending consolidated validation and live DB reconciliation; not Production-certified.
 
 ## 1. الهدف
-تطوير المشروع الحالي كمنصة موحدة للتصنيع والإنتاج والتسلسل والطباعة والضمان وخدمة العملاء والاستبدال والتقارير والإدارة، مع الالتزام بمرجع الأعمال الأصلي. المشروع القديم مرجع بصري/فكري فقط. لا يُستبدل المشروع الحالي ولا تُنقل طبقة البيانات القديمة.
+تطوير Sleepee كمساحة ERP صناعية واحدة لإدارة الإنتاج وهندسة المنتج والتخطيط والتنفيذ ومراقبة الجودة والتسلسل والطباعة والضمان وخدمة العملاء والاستبدال والتقارير والإدارة. التركيز ليس على تكثير الشاشات، بل تقديم مراكز تشغيل ذات سياق واضح، مؤشرات فعلية، أدوات عمل، طوابير مهام واستثناءات، ومسارات مرتبطة بالصلاحيات.
 
 ## 2. تجميد المعمارية
 - الواجهة: React + TypeScript + Vite.
@@ -22,44 +22,61 @@
 3. لا حذف وظيفة موجودة دون مراجعة الأثر والاعتماد.
 4. وجود شاشة لا يعني اكتمال وظيفتها؛ يجب إثبات القراءة/الحفظ/RLS/workflow/E2E.
 5. كل إصدار يطابق أرقام package/lock/metadata وواجهة التطبيق.
-6. المشروع القديم للاسترشاد فقط ولا يُنقل منه localStorage أو seed data.
-7. سجلات الاختبارات توضح صراحة ما هو code-verified وما هو live-verified.
+6. المشروع القديم للاسترشاد فقط ولا يُنقل منه LocalStorage أو Seed data.
+7. سجلات الاختبارات توضح صراحة ما هو source-verified وما هو live-verified.
 
-## 4. نطاق الأعمال الرسمي
+## 4. نطاق الأعمال الرسمي والتعارض
 المرجع الأصلي يركز على Production Management وSerialization وPrinting وWarranty Management وWarranty Verification وCustomer Service 360 وReplacement Management وReports وAdministration.
 
-**تعارض نطاق قائم:** الشفرة الحالية تتضمن وحدات PR/PO/GRN وProcurement وWarehouse/Inventory وSupply Chain/MRP؛ بينما المرجع الأصلي يستبعد Purchasing وWarehouse ERP ووحدات ERP الأخرى. لم يتم حذفها أو توسيعها في v2.2.3. يلزم قرار مالك قبل تعديلها أو اعتبارها نطاقًا معتمدًا.
+الشفرة الحالية تشمل وحدات PR/PO/GRN وProcurement وWarehouse/Inventory وSupply Chain/MRP مرتبطة بتدفقات التصنيع. المرجع الأصلي يستبعد بعض فئات ERP هذه. لم تُحذف أو تُوسع في هذا الإصدار؛ يلزم قرار مالك المشروع قبل تغيير النطاق.
 
-## 5. حالة النسخة الحالية
-تمت إضافة معالجة Auth/Core Table Check:
-- استرجاع Auth session قبل فحص الجداول المحمية.
-- قراءة profiles/user_roles بعد الجلسة.
-- فحص الجداول الستة للمستخدم صاحب الدور فقط.
-- تشخيص منفصل لرفض RLS وnot found والمصادقة والشبكة وأخطاء الاستعلام.
-- شاشة DB لا تمنع المستخدم غير المسجل من الوصول لتسجيل الدخول.
-- بوابة الضمان العامة لها مسار عودة إلى التطبيق، مع بقائها خارج AuthProvider.
-- تصفير بيانات workspace في الذاكرة عند تغير المستخدم.
-- إصدار التطبيق من package.json.
-- عدم إرشاد المشغل إلى seed غير موجود.
+## 5. تصميم الإصدار الحالي 2.4.0
+- App shell موحد مع شريط أوامر علوي، breadcrumbs، بحث شامل، إشعارات، ملف مستخدم، قائمة جانبية role-aware ومتجاوبة.
+- Dashboard تشغيلي بإجراءات حسب الدور وسجل أحداث حقيقي.
+- Factory Control Tower يعرض أحداث التنفيذ الفعلية حسب التاريخ/الأقسام، output جيد مسجل والعيوب وإعادة التشغيل، ومطابقة استهلاك المواد عبر RPC المتاح.
+- Production Planning Workspace يعرض resource Gantt أسبوعيًا من فتحات Supabase المحفوظة، عبء ساعات الحجز الموزع حسب القسم، جاهزية الموارد، الماكينات المختارة وتفاصيلها، backlog، والتعارضات والاستثناءات.
+- قواعد تصميم موحدة لوحدات الهندسة وBOM/Routing وسلسلة الإمداد وأوامر/دفعات الإنتاج والمعالج والتسلسل والطباعة وتصميم الملصقات والضمان وخدمة العملاء والاستبدال والتقارير والإدارة.
+- دعم عربي RTL/إنجليزي LTR، ثيم فاتح/داكن وتصميم متجاوب.
 
-نتائج التحقق المحلية: `verify:all` 61/61، syntax 73/0، release gate PASS، pairing 38/38، Auth/Core 23 assertions، version 6 assertions. Build وTypecheck والاختبارات الحية غير مثبتة. التفاصيل في تقرير التدقيق وسجلات `continuity/evidence/`.
+**حد أساسي:** Gantt للقراءة فقط. لا يوجد drag-and-drop أو تعديل slot حتى بناء ومراجعة RPC ذري مع قفل وفحص conflict/capacity/shift/downtime وRLS والتدقيق. ساعات الحجز لا تعادل استغلال الطاقة.
 
-## 6. حالة Migrations
-- الملفات 001–038 موجودة داخل `supabase/proposed-migrations/` وهي مقترحات review-only.
-- توجد 38 ملفات verification مرتبطة، ونجاح pairing لا يثبت تطبيقها على Supabase.
-- Patch 039 الديناميكي محجوز في `supabase/hold/`؛ يعيد كتابة دوال SECURITY DEFINER بنمط عام واسع؛ لا يتم تشغيله.
-- `supabase/operations/` يتضمن استعلام preflight للقراءة فقط.
-- لا يوجد في هذه النسخة ملف migration نهائي موحد. يجب أولًا استخراج live inventory من Supabase المستهدف ومقارنة الجداول والأعمدة والقيود والفهارس والدوال signatures/bodies/owners/ACLs والـRLS/Storage/Realtime.
+## 6. دورة القبول الواحدة
+الأمر الوحيد من جذر المشروع:
 
-## 7. ما يلزم قبل اعتماد التطبيق
-1. تثبيت الاعتماديات من `package-lock.json` وتنفيذ typecheck وproduction build وnpm audit.
-2. رفع المصدر ومزامنته ثم اختبار التطبيق على بيئة Staging بمفاتيح صحيحة وأدوار مستخدمين فعلية.
-3. جرد Supabase الحي، ومقارنة كل Migration، وتحديد ما طُبق وما ينقص وما يتعارض.
-4. إجراء Backup قابل للتحقق واختبار restore، ثم إعداد Migration واحدة مرتبة/مجمعة مبنية على الفروقات فقط مع preflight/verifier/rollback.
-5. اختبارات Auth/RLS الإيجابية والسلبية وStorage/Realtime وE2E.
-6. اعتماد بيانات المصنع الأصلية لكل علامة/موديل/مقاس، ثم إدخال BOM/Routing وأزمنة الأقسام/الماكينات دون استنتاج.
-7. حسم تعارض نطاق Supply Chain/Procurement/Warehouse مع SSoT.
-8. اختبار الطابعة الفعلية، Browser Print، قوالب الملصقات والباركود.
+```bash
+npm run release:acceptance
+```
 
-## 8. شروط الإصدار
-لا يُعلن الإصدار Production-ready إلا بعد TypeScript/build وStaging DB verification وRLS/Storage/Realtime وE2E وBackup/Restore والطابعة الفعلية، ووجود سجل نتائج قابل لإعادة التحقق. لا تعتبر 61/61 local checks شهادة تشغيل.
+يشغل `npm ci` ثم TypeScript semantic typecheck ثم Vite production build ثم مجموعة regression/contract كاملة بالتتابع. يتوقف عند أول فشل ويكتب الأدلة داخل `artifacts/final-validation/`.
+
+**لم تُنفذ هذه الدورة على إصدار 2.4.0 ضمن بيئة تجهيز الحزمة.** لا يتم وصف TypeScript أو Vite أو regression بأنها ناجحة حتى وجود سجل PASS لهذا الإصدار.
+
+## 7. تجميد قاعدة البيانات ومبدأ Migration واحدة
+- تغييرات الواجهة/التصميم/RTL/التنقل لا تحتاج Migration إذا لم تتغير عقود البيانات.
+- التغييرات التي تمس الجداول/الأعمدة/FK/Indexes/RPC/Views/Triggers/RLS/Grants/Storage/Realtime تتطلب Migration ومراجعة مستقلة.
+- استعلام `supabase/operations/release-freeze/SLEEPEE_RELEASE_SCHEMA_INVENTORY_READ_ONLY.sql` يخرج JSON من catalog metadata للقراءة فقط على قاعدة الهدف.
+- بعد نجاح قبول المصدر، يُشغل الاستعلام على المشروع الصحيح ويُقارن مع المصدر وملفات SQL وسجل migration الفعلي.
+- إعداد Migration موحدة تنفيذية متوقف حتى live inventory وBackup/Restore قابل للتحقق واختبار Staging. لا يمكن استنتاج حالة Supabase من الملفات المحلية وحدها.
+
+## 8. حالة Migrations
+- الملفات 001–038 داخل `supabase/proposed-migrations/` مقترحات review-only.
+- ملفات verification المقابلة تثبت pairing فقط، لا النشر الحي.
+- Patch 039 محجوز في `supabase/hold/` ويجب عدم تشغيله.
+- لا توجد Migration نهائية موحدة داخل هذه الحزمة.
+
+## 9. موانع وبيانات مصنع مفتوحة
+- ملف تدقيق المصدر التاريخي أظهر عناصر BOM بدون mapping، وقرارات BOM/Routing مفتوحة، وأسماء خامات وأكواد/كميات تحتاج مراجعة هندسية.
+- أعداد المصدر لا تعتبر اعتمادًا حديثًا؛ يجب إعادة تدقيق ملفات المصنع المصدّرة واعتماد كل قرار قبل إدخال بيانات تشغيل.
+- لا تتوفر طاقة تشغيل اسمية معتمدة موحدة لكل آلة/وحدة قياس/منطقة زمنية. لا تعرضها الواجهة كنسبة utilization محسوبة.
+
+## 10. ما قبل Production
+1. نجاح `npm run release:acceptance`.
+2. جرد Supabase الحي وتحديد المشروع المقصود بدقة.
+3. مقارنة كل جدول/عمود/constraint/index/function signature/body/owner/ACL/RLS/policy/view/trigger/enum/storage/publication.
+4. Backup قابل للتحقق واختبار Restore على Staging.
+5. Migration واحدة للفروقات الحقيقية مع preflight وpostflight verifier وrollback محدود.
+6. اختبار Auth/RLS/RPC/Storage/Realtime بأدوار حقيقية وE2E من تخطيط الإنتاج حتى التعبئة، والتسلسل والطباعة والضمان والاستبدال وخدمة العملاء.
+7. اعتماد بيانات المصنع والطابعة الفعلية وقرارات النطاق.
+
+## 11. شروط الإصدار
+لا يُعلن Sleepee Production-ready إلا بعد نجاح كل بوابات المصدر وقاعدة البيانات والاختبار التشغيلي وBackup/Restore والطباعة الفعلية واعتماد بيانات المصنع. لا تعتبر واجهة مكتملة أو نجاح اختبار عقدي شهادة قبول للمصنع.

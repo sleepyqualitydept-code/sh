@@ -1,7 +1,7 @@
 {
   "name": "sleepee-manufacturing-platform",
   "private": true,
-  "version": "2.2.3-auth-core-readiness.1",
+  "version": "2.4.0-industrial-erp-ui-redesign.1",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -11,7 +11,7 @@
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "verify:release": "node scripts/verify-release.mjs",
-    "test:labels": "node scripts/test-label-geometry.mjs",
+    "test:labels": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/test-label-geometry.mjs",
     "test:source-syntax": "node scripts/test-source-syntax.mjs",
     "test:supabase-pagination": "node scripts/test-supabase-pagination.mjs",
     "test:operational-guardrails": "node scripts/test-operational-guardrails.mjs",
@@ -71,7 +71,13 @@
     "test:v222-security": "node scripts/test-v222-security-hardening.mjs",
     "test:core-table-check-auth": "node scripts/test-core-table-check-auth.mjs",
     "test:version-consistency": "node scripts/test-version-consistency.mjs",
-    "test:public-portal-navigation": "node scripts/test-public-portal-navigation.mjs"
+    "test:public-portal-navigation": "node scripts/test-public-portal-navigation.mjs",
+    "test:schema-inventory-read-only": "node scripts/test-release-schema-inventory-read-only.mjs",
+    "test:production-planning-workspace": "node scripts/test-production-planning-workspace.mjs",
+    "test:production-schedule-audit": "node scripts/test-production-schedule-audit.mjs",
+    "test:industrial-erp-ui-contract": "node scripts/test-industrial-erp-ui-contract.mjs",
+    "release:full-check": "node scripts/run-final-validation.mjs",
+    "release:acceptance": "node scripts/run-release-acceptance.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",
@@ -94,7 +100,7 @@
   },
   "description": "Sleepee manufacturing, warranty and customer service platform; React, TypeScript, Vite and Supabase.",
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.12.0",
     "npm": ">=10.0.0"
   }
 }

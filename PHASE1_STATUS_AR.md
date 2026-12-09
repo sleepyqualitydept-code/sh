@@ -1,4 +1,8 @@
-# حالة مشروع Sleepee — v2.2.1 Machine / Routing / Change Candidate
+> **تنبيه استمرارية:** هذا المستند سجل تاريخي لمرحلة سابقة. الإصدار الحالي هو `2.4.0-industrial-erp-ui-redesign.1`. راجع `continuity/README_AR.md` و`continuity/blueprint/` للحالة الحالية، ولا تعتمد نتائج أو حالة هذا الملف بدلًا منها.
+
+# سجل مرحلي تاريخي — Sleepee v2.2.1 Machine / Routing / Change Candidate
+
+> هذا الملف سجل تاريخي للمرحلة v2.2.1، وليس وصفًا للإصدار الحالي. الإصدار الحالي `2.3.0-industrial-planning-candidate.2`؛ راجع `continuity/blueprint/CURRENT_STATE_AND_EVIDENCE_AR.md` و`docs/quality/SLEEPEE_v2.3.0_INDUSTRIAL_PLANNING_AUDIT_AR.md` للحالة الأحدث.
 
 ## نطاق التعديل في هذه الدفعة
 اعتمادًا على v2.2.0 وتقرير تدقيق 8 ديسمبر 2026، أضيفت طبقة استكمال هندسي فوق المصدر الحالي دون تغيير المرجع التجاري أو اعتماد بيانات مصنع غير موثقة.

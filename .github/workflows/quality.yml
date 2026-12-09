@@ -16,32 +16,28 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.16.0
           cache: npm
       - name: Install locked dependencies
         run: npm ci
       - name: Audit dependency vulnerabilities
         run: npm audit --audit-level=high
-      - name: Run consolidated local verification
-        run: npm run verify:all
+      - name: Run sequential full release acceptance
+        run: npm run release:full-check
       - name: Audit factory source staging
         run: npm run audit:source-staging
-      - name: TypeScript typecheck
-        run: npm run typecheck
-      - name: Production build
-        run: npm run build
-
-      - name: Upload release-gate evidence
+      - name: Upload release validation evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sleepee-quality-evidence
+          name: sleepee-release-validation
           path: |
+            artifacts/final-validation/
             artifacts/release-gate/
             dist/
           if-no-files-found: ignore
