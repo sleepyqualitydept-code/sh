@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-09T10:30:53.827Z",
+  "packageVersion": "2.4.0-industrial-erp-ui-redesign.1",
+  "status": "PASS",
+  "steps": [
+    {
+      "label": "TypeScript semantic typecheck",
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "artifacts/final-validation/01-typecheck.log"
+    },
+    {
+      "label": "Vite production build",
+      "command": "npm run build",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "artifacts/final-validation/02-build.log"
+    },
+    {
+      "label": "Complete regression and contract suite",
+      "command": "npm run verify:all",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "artifacts/final-validation/03-verify:all.log"
+    }
+  ],
+  "nextStep": "Run the read-only Supabase schema inventory; do not execute migrations before reconciliation and verified backup/restore.",
+  "liveSupabaseSchemaInventory": "NOT_RUN_BY_THIS_LOCAL_SCRIPT",
+  "note": "TypeScript, Vite and regression checks run in order. A failed stage stops later stages. Live Supabase inventory, backup/restore evidence, RLS/Auth/Storage/Realtime and staging E2E remain separate environment checks."
+}

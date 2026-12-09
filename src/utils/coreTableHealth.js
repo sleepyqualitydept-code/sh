@@ -13,11 +13,25 @@ export const CORE_TABLES = Object.freeze([
   'warranty_activations'
 ]);
 
+/** @typedef {'verified' | 'permission_denied' | 'auth_required' | 'not_found' | 'network_unavailable' | 'query_error'} CoreTableCheckStatus */
+
+/**
+ * @typedef {object} CoreTableDiagnostic
+ * @property {CoreTableCheckStatus} status
+ * @property {string} [message]
+ * @property {string} [code]
+ * @property {number} [httpStatus]
+ */
+
 function errorStatus(error) {
   const status = Number(error?.status);
   return Number.isFinite(status) ? status : 0;
 }
 
+/**
+ * @param {unknown} error
+ * @returns {CoreTableCheckStatus}
+ */
 export function classifyCoreTableError(error) {
   const code = String(error?.code || '').toUpperCase();
   const message = String(error?.message || '').toLowerCase();
@@ -40,34 +54,38 @@ export function classifyCoreTableError(error) {
 }
 
 /**
- * @param {object} client Supabase client with from(table).select(...).
- * @returns {Promise<{isConnected:boolean,tableCount:number,hasCoreTables:boolean,tableDiagnostics:Record<string,{status:string,message?:string,code?:string,httpStatus?:number}> ,errorMessage?:string}>}
+ * @param {{from: (tableName: string) => {select: (columns: string, options: {head: boolean}) => PromiseLike<{error: ({message?: string, code?: string, status?: number} | null)}>} }} client
+ * @returns {Promise<{isConnected: boolean, tableCount: number, hasCoreTables: boolean, tableDiagnostics: Record<string, CoreTableDiagnostic>, errorMessage?: string}>}
  */
 export async function checkCoreTablesWithClient(client) {
-  const settled = await Promise.all(CORE_TABLES.map(async (tableName) => {
-    try {
-      const { error } = await client
-        .from(tableName)
-        .select('*', { head: true });
+  const settled = await Promise.all(CORE_TABLES.map(
+    /** @returns {Promise<[string, CoreTableDiagnostic]>} */
+    async (tableName) => {
+      try {
+        const { error } = await client
+          .from(tableName)
+          .select('*', { head: true });
 
-      if (!error) return [tableName, { status: 'verified' }];
+        if (!error) return [tableName, { status: 'verified' }];
 
-      const status = classifyCoreTableError(error);
-      const httpStatus = errorStatus(error);
-      return [tableName, {
-        status,
-        message: String(error.message || 'Supabase did not verify this table.'),
-        code: error.code ? String(error.code) : undefined,
-        httpStatus: httpStatus || undefined
-      }];
-    } catch (error) {
-      return [tableName, {
-        status: classifyCoreTableError(error),
-        message: error instanceof Error ? error.message : 'Unexpected table-check failure.'
-      }];
+        const status = classifyCoreTableError(error);
+        const httpStatus = errorStatus(error);
+        return [tableName, {
+          status,
+          message: String(error.message || 'Supabase did not verify this table.'),
+          code: error.code ? String(error.code) : undefined,
+          httpStatus: httpStatus || undefined
+        }];
+      } catch (error) {
+        return [tableName, {
+          status: classifyCoreTableError(error),
+          message: error instanceof Error ? error.message : 'Unexpected table-check failure.'
+        }];
+      }
     }
-  }));
+  ));
 
+  /** @type {Record<string, CoreTableDiagnostic>} */
   const tableDiagnostics = Object.fromEntries(settled);
   const tableCount = CORE_TABLES.filter((name) => tableDiagnostics[name]?.status === 'verified').length;
   const hasCoreTables = tableCount === CORE_TABLES.length;

@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-09T10:30:53.850Z",
+  "packageVersion": "2.4.0-industrial-erp-ui-redesign.1",
+  "status": "PASS",
+  "dependencyInstall": "PASS",
+  "sequentialValidationExitCode": 0,
+  "validationReport": "artifacts/final-validation/final-validation.json",
+  "validationLog": "artifacts/final-validation/release-full-check.log",
+  "nextStep": "Run supabase/operations/release-freeze/SLEEPEE_RELEASE_SCHEMA_INVENTORY_READ_ONLY.sql in the exact target Supabase project and preserve the JSON result. Do not execute migrations yet."
+}

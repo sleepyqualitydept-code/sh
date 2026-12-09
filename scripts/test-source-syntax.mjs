@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
@@ -13,9 +12,11 @@ const files = walk('src').filter((file) => /\.(ts|tsx)$/.test(file) && !file.end
 if (files.length === 0) throw new Error('No TypeScript source files were found under src/.');
 
 // TypeScript 7 intentionally no longer exposes the legacy compiler API.
-// Use the supported tsc CLI in syntax-only mode here; full semantic typechecking
-// remains a separate required release gate (npm run typecheck).
-const tsc = process.platform === 'win32' ? 'tsc.cmd' : 'tsc';
+// Use the supported local tsc CLI in syntax-only mode here; full semantic
+// typechecking remains a separate required release gate (npm run typecheck).
+// Windows cmd shims require shell execution. Build one explicitly quoted
+// command string so project paths containing spaces are passed as ONE argument.
+// POSIX can invoke tsc directly without a shell.
 const syntaxConfig = path.join(root, `.tsconfig-syntax-${process.pid}.json`);
 fs.writeFileSync(syntaxConfig, JSON.stringify({
   extends: './tsconfig.json',
@@ -24,11 +25,25 @@ fs.writeFileSync(syntaxConfig, JSON.stringify({
 }, null, 2));
 let result;
 try {
-  result = spawnSync(tsc, ['--project', syntaxConfig, '--pretty', 'false'], {
-    cwd: root,
-    encoding: 'utf8',
-    shell: process.platform === 'win32'
-  });
+  if (process.platform === 'win32') {
+    const tscShim = path.join(root, 'node_modules', '.bin', 'tsc.cmd');
+    if (!fs.existsSync(tscShim)) {
+      throw new Error(`Local TypeScript command shim was not found: ${tscShim}. Run npm ci first.`);
+    }
+    const quoteCmdArg = (value) => `\"${String(value)}\"`;
+    const command = `${quoteCmdArg(tscShim)} --project ${quoteCmdArg(syntaxConfig)} --pretty false`;
+    result = spawnSync(command, {
+      cwd: root,
+      encoding: 'utf8',
+      shell: process.env.ComSpec || 'cmd.exe'
+    });
+  } else {
+    result = spawnSync('tsc', ['--project', syntaxConfig, '--pretty', 'false'], {
+      cwd: root,
+      encoding: 'utf8',
+      shell: false
+    });
+  }
 } finally {
   fs.rmSync(syntaxConfig, { force: true });
 }
