@@ -10,9 +10,10 @@ import {
   Award, Barcode, BedDouble, CalendarDays, Check, CheckCircle2,
   CircleHelp, FileCheck2, Globe2, Headphones, Leaf, LoaderCircle, QrCode,
   Search, ShieldCheck, X, XCircle, AlertCircle, ScanLine, Upload, Mic, MicOff,
-  PackageCheck
+  PackageCheck, LayoutDashboard
 } from 'lucide-react';
 import type { Language } from '../utils/translations.ts';
+import { useNavigate } from 'react-router-dom';
 import { publicPortalApi, type PublicWarrantyResult } from '../api/publicPortalApi.ts';
 import heroImage from '../assets/images/premium_mattress_hero_1791210719773.jpg';
 
@@ -90,6 +91,7 @@ function statusPresentation(status: PublicWarrantyResult['warranty_status'], lan
 
 export default function PublicPortalView({ lang, onLanguageChange }: PublicPortalViewProps) {
   const ar = lang === 'ar';
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<PublicWarrantyResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -351,8 +353,9 @@ export default function PublicPortalView({ lang, onLanguageChange }: PublicPorta
           <h1 className="text-xl font-black text-slate-900 sm:text-2xl">{ar ? 'بوابة تفعيل الضمان الإلكتروني' : 'Electronic Warranty Verification Portal'}</h1>
           <p className="mt-1 text-sm text-slate-500">{ar ? 'تحقق من بيانات منتجك وحالة الضمان باستخدام الرقم التسلسلي' : 'Verify your product and warranty status using its serial number'}</p>
         </div>
-        <div className="flex items-center justify-center gap-2 sm:justify-end">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
           <a href="tel:19707" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-red-200 hover:text-[#c51c2a] md:flex"><Headphones className="h-4 w-4 text-[#c51c2a]" />19707</a>
+          <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-[#a31825]"><LayoutDashboard className="h-4 w-4" />{ar ? 'العودة إلى الإدارة' : 'Back to administration'}</button>
           <button type="button" onClick={() => onLanguageChange?.(ar ? 'en' : 'ar')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"><Globe2 className="h-4 w-4" />{ar ? 'English' : 'العربية'}</button>
         </div>
       </header>

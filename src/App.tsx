@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   BrowserRouter, 
   Routes, 
@@ -126,6 +126,28 @@ function AppContent() {
   const [replacements, setReplacements] = useState<ReplacementCase[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const dataScopeUserIdRef = useRef<string | null>(null);
+
+  // Prevent one signed-in account's cached in-memory view state from appearing
+  // after sign-out or when a different user authenticates in the same tab.
+  useEffect(() => {
+    const nextUserId = user?.id || null;
+    if (dataScopeUserIdRef.current === nextUserId) return;
+    dataScopeUserIdRef.current = nextUserId;
+    setBrands([]);
+    setCategories([]);
+    setModels([]);
+    setProductSizes([]);
+    setProductTypes([]);
+    setOrders([]);
+    setBatches([]);
+    setSerials([]);
+    setPolicies([]);
+    setCases([]);
+    setReplacements([]);
+    setAuditLogs([]);
+    setCustomers([]);
+  }, [user?.id]);
 
   const t = translations[lang];
   const location = useLocation();
@@ -408,8 +430,8 @@ function AppContent() {
     );
   }
 
-  if (dbHealth && !dbHealth.hasCoreTables) {
-    return <DatabaseNotDeployedScreen health={dbHealth} onRetry={checkHealth} />;
+  if (session && dbHealth && !dbHealth.hasCoreTables) {
+    return <DatabaseNotDeployedScreen health={dbHealth} onRetry={checkHealth} onSignOut={signOut} />;
   }
 
   if (!user) {
@@ -759,6 +781,7 @@ function AppContent() {
             <a href="https://sleephigh.com/ar" target="_blank" rel="noreferrer" className="hover:text-emerald-600 transition-colors">sleephigh.com</a>
             <span className="hidden md:inline">·</span>
             <span>{lang === 'ar' ? 'المنطقة الصناعية الثانية، شارع دايوو، قطعة 145–146، مدينة 6 أكتوبر' : 'Industrial Zone 2, Daewoo Street, Plot 145–146, 6th October City'}</span>
+            <span className="rounded-md border border-slate-200 px-2 py-1 font-mono text-[10px] text-slate-400" title={lang === 'ar' ? 'إصدار التطبيق' : 'Application version'}>v{__APP_VERSION__}</span>
           </div>
         </div>
       </footer>

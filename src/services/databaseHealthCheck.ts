@@ -4,17 +4,33 @@
  */
 
 import { supabase } from '../lib/supabase.ts';
+import { CORE_TABLES, checkCoreTablesWithClient } from '../utils/coreTableHealth.js';
+
+export type CoreTableName = (typeof CORE_TABLES)[number];
+export type CoreTableCheckStatus =
+  | 'verified'
+  | 'permission_denied'
+  | 'auth_required'
+  | 'not_found'
+  | 'network_unavailable'
+  | 'query_error'
+  | 'not_checked';
+
+export interface CoreTableDiagnostic {
+  status: CoreTableCheckStatus;
+  message?: string;
+  code?: string;
+  httpStatus?: number;
+}
 
 /**
- * This is deliberately a CORE-TABLE readiness check, not a full schema audit.
- * It cannot prove that all views, RPC functions, RLS policies, storage buckets,
- * or Realtime publications are deployed.
+ * This is an authenticated core-table access check, not a schema certificate.
+ * It cannot prove the completeness of views, RPCs, policies, storage, or realtime.
  */
 export interface DatabaseHealthStatus {
   isConnected: boolean;
   projectUrl: string;
   projectRef: string;
-  /** Number of the six core table checks that returned successfully. */
   tableCount: number;
   hasUserRoles: boolean;
   hasProfiles: boolean;
@@ -22,23 +38,24 @@ export interface DatabaseHealthStatus {
   hasProductionOrders: boolean;
   hasSerialNumbers: boolean;
   hasWarrantyActivations: boolean;
-  /** True only when all six core table checks succeed; not a full schema certificate. */
   hasCoreTables: boolean;
+  requiresAuthentication: boolean;
+  tableDiagnostics: Record<CoreTableName, CoreTableDiagnostic>;
   errorMessage?: string;
 }
 
-const CORE_TABLES = [
-  'user_roles',
-  'profiles',
-  'models',
-  'production_orders',
-  'serial_numbers',
-  'warranty_activations'
-] as const;
+function projectDetails() {
+  const projectUrl = import.meta.env.VITE_SUPABASE_URL || '';
+  const matchRef = projectUrl.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  return { projectUrl, projectRef: matchRef ? matchRef[1] : 'unknown-ref' };
+}
 
-type CoreTableName = (typeof CORE_TABLES)[number];
+function emptyDiagnostics(status: CoreTableCheckStatus): Record<CoreTableName, CoreTableDiagnostic> {
+  return Object.fromEntries(CORE_TABLES.map((name) => [name, { status }])) as Record<CoreTableName, CoreTableDiagnostic>;
+}
 
-function unavailableStatus(projectUrl: string, projectRef: string, errorMessage: string): DatabaseHealthStatus {
+function unavailableStatus(errorMessage: string, requiresAuthentication = false): DatabaseHealthStatus {
+  const { projectUrl, projectRef } = projectDetails();
   return {
     isConnected: false,
     projectUrl,
@@ -51,73 +68,50 @@ function unavailableStatus(projectUrl: string, projectRef: string, errorMessage:
     hasSerialNumbers: false,
     hasWarrantyActivations: false,
     hasCoreTables: false,
+    requiresAuthentication,
+    tableDiagnostics: emptyDiagnostics(requiresAuthentication ? 'not_checked' : 'network_unavailable'),
     errorMessage
   };
 }
 
 export async function checkDatabaseHealth(): Promise<DatabaseHealthStatus> {
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-  const matchRef = supabaseUrl.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/);
-  const projectRef = matchRef ? matchRef[1] : 'unknown-ref';
+  const { projectUrl, projectRef } = projectDetails();
 
   if (!supabase) {
-    return unavailableStatus(supabaseUrl, projectRef, 'Supabase client is not initialized. Check the VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY environment variables.');
+    return unavailableStatus('Supabase client is not initialized. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
   }
 
-  let endpointResponded = false;
-
-  const statusMap: Record<CoreTableName, boolean> = {
-    user_roles: false,
-    profiles: false,
-    models: false,
-    production_orders: false,
-    serial_numbers: false,
-    warranty_activations: false
-  };
-
+  // Never probe RLS-protected business tables before an authenticated session exists.
   try {
-    for (const tableName of CORE_TABLES) {
-      const { error } = await supabase
-        .from(tableName)
-        .select('*', { count: 'exact', head: true });
-
-      statusMap[tableName] = !error;
-      // Count a successful query or a real HTTP response as endpoint reachability.
-      // A network failure may expose status=0; that is not evidence the endpoint responded.
-      const httpStatus = typeof (error as any)?.status === 'number' ? (error as any).status : 0;
-      if (!error || (httpStatus >= 100 && httpStatus <= 599)) {
-        endpointResponded = true;
-      }
-      if (error) {
-        // A failed query may indicate a missing table, permissions, or another schema mismatch.
-        // Report only that this table could not be verified; do not infer the exact cause.
-        console.warn(`[DATABASE CORE CHECK] Could not verify '${tableName}':`, error.message);
-      }
+    const { data: sessionResult, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) {
+      return unavailableStatus(`Could not read the Supabase session: ${sessionError.message}`);
+    }
+    if (!sessionResult.session?.access_token) {
+      return unavailableStatus('Sign in with an authorized Sleepee account before checking protected core tables.', true);
     }
 
-    const verifiedCoreTableCount = CORE_TABLES.filter((name) => statusMap[name]).length;
-    const hasCoreTables = verifiedCoreTableCount === CORE_TABLES.length;
-    const unavailableTables = CORE_TABLES.filter((name) => !statusMap[name]);
+    const result = await checkCoreTablesWithClient(supabase);
+    const diagnostic = (name: CoreTableName) => result.tableDiagnostics[name];
 
     return {
-      isConnected: endpointResponded,
-      projectUrl: supabaseUrl,
+      isConnected: result.isConnected,
+      projectUrl,
       projectRef,
-      tableCount: verifiedCoreTableCount,
-      hasUserRoles: statusMap.user_roles,
-      hasProfiles: statusMap.profiles,
-      hasModels: statusMap.models,
-      hasProductionOrders: statusMap.production_orders,
-      hasSerialNumbers: statusMap.serial_numbers,
-      hasWarrantyActivations: statusMap.warranty_activations,
-      hasCoreTables,
-      errorMessage: hasCoreTables
-        ? undefined
-        : `Could not verify all core tables (${verifiedCoreTableCount}/${CORE_TABLES.length} checks passed): ${unavailableTables.join(', ')}`
+      tableCount: result.tableCount,
+      hasUserRoles: diagnostic('user_roles').status === 'verified',
+      hasProfiles: diagnostic('profiles').status === 'verified',
+      hasModels: diagnostic('models').status === 'verified',
+      hasProductionOrders: diagnostic('production_orders').status === 'verified',
+      hasSerialNumbers: diagnostic('serial_numbers').status === 'verified',
+      hasWarrantyActivations: diagnostic('warranty_activations').status === 'verified',
+      hasCoreTables: result.hasCoreTables,
+      requiresAuthentication: false,
+      tableDiagnostics: result.tableDiagnostics,
+      errorMessage: result.errorMessage
     };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error while checking core tables.';
-    console.error('[DATABASE CORE CHECK ERROR]:', err);
-    return unavailableStatus(supabaseUrl, projectRef, message);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unexpected Supabase health-check failure.';
+    return unavailableStatus(`Supabase core-table diagnostic failed: ${message}`);
   }
 }

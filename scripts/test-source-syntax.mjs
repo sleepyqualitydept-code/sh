@@ -11,7 +11,7 @@ const walk = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true
   if (entry.isDirectory()) return ['node_modules', 'dist', 'archive'].includes(entry.name) ? [] : walk(rel);
   return [rel];
 });
-const files = walk('src').filter((file) => /\.(ts|tsx)$/.test(file));
+const files = walk('src').filter((file) => /\.(ts|tsx)$/.test(file) && !file.endsWith('.d.ts'));
 const diagnostics = [];
 for (const file of files) {
   const result = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), {

@@ -1,6 +1,6 @@
 # Sleepee — Source Staging Audit
 
-- Generated: 2026-12-08T20:23:36.434Z
+- Generated: 2026-12-09T05:27:29.690Z
 - Status: **STRUCTURE_VALID_SOURCE_APPROVAL_BLOCKED**
 
 | Source | Rows |

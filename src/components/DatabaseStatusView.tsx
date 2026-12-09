@@ -5,7 +5,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { Database, CheckCircle2, XCircle, RefreshCw, ShieldAlert } from 'lucide-react';
-import { checkDatabaseHealth, DatabaseHealthStatus } from '../services/databaseHealthCheck.ts';
+import { checkDatabaseHealth } from '../services/databaseHealthCheck.ts';
+import type { DatabaseHealthStatus } from '../services/databaseHealthCheck.ts';
 import { Language } from '../utils/translations.ts';
 
 interface DatabaseStatusViewProps {
@@ -105,17 +106,30 @@ export default function DatabaseStatusView({ lang }: DatabaseStatusViewProps) {
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h3 className="text-sm font-bold text-slate-800">{ar ? 'تفاصيل الجداول الأساسية' : 'Core table details'}</h3>
+            <h3 className="text-sm font-bold text-slate-800">{ar ? 'تفاصيل صلاحية الوصول للجداول الأساسية' : 'Core table access details'}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {CORE_TABLES.map((table) => {
                 const verified = health[table.key];
+                const diagnostic = health.tableDiagnostics?.[table.name as keyof typeof health.tableDiagnostics];
+                const statusLabels: Record<string, [string, string]> = {
+                  verified: ['تم التحقق من الوصول', 'Access verified'],
+                  permission_denied: ['رفض صلاحية RLS', 'RLS permission denied'],
+                  auth_required: ['الجلسة تحتاج تسجيل دخول', 'Authentication required'],
+                  not_found: ['الجدول غير موجود/غير ظاهر', 'Table not found/exposed'],
+                  network_unavailable: ['تعذر الاتصال بالشبكة', 'Network unavailable'],
+                  query_error: ['خطأ في الاستعلام', 'Query error'],
+                  not_checked: ['لم يتم الفحص', 'Not checked']
+                };
                 return (
-                  <div key={table.key} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-                    <code className="text-xs text-slate-700">{table.name}</code>
-                    <span className={`flex items-center gap-1 text-xs ${verified ? 'text-emerald-700' : 'text-amber-700'}`}>
-                      {verified ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                      {verified ? (ar ? 'تم التحقق' : 'Verified') : (ar ? 'غير متحقق' : 'Not verified')}
-                    </span>
+                  <div key={table.key} className="p-3 rounded-xl border border-slate-200 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <code className="text-xs text-slate-700">{table.name}</code>
+                      <span className={`flex items-center gap-1 text-xs ${verified ? 'text-emerald-700' : 'text-amber-700'}`}>
+                        {verified ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                        {statusLabels[diagnostic?.status || 'not_checked']?.[ar ? 0 : 1]}
+                      </span>
+                    </div>
+                    {diagnostic?.message && <p className="text-[10px] text-slate-500 break-words">{diagnostic.message}</p>}
                   </div>
                 );
               })}

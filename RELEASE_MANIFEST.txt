@@ -1,7 +1,44 @@
-SLEEPEE v2.2.1 MACHINE / ROUTING / ENGINEERING CHANGE CANDIDATE
-Package version: 2.2.1-machine-routing-change-snapshot-candidate
-Base: SLEEPEE_v2.2.0_PHASE1_ENGINEERING_REVIEW_CANDIDATE
-Changes: machine master, machine capabilities and source-backed capacity rates, shifts and downtime, machine-aware routing, alternative machine options, immutable Production Version engineering snapshots, controlled Engineering Change workflow, migration 037 and updated release documentation.
-Local checks: verify:all 57/57 PASS; verify:release PASS; source syntax 73/0; migration pairing 37/37; v2.2.1 controls 49 assertions PASS.
-Status: CANDIDATE_REVIEW_ONLY; TypeScript typecheck NOT VERIFIED (vite/client missing); Vite production build NOT VERIFIED (vite missing after npm registry EAI_AGAIN).
-External execution: Migrations 001-037 NOT APPLIED; Supabase live/RLS/Auth/Storage/Realtime NOT VERIFIED; factory data signoff outstanding; physical printing NOT VERIFIED; GitHub push and Google AI Studio sync NOT PERFORMED.
+SLEEPEE v2.2.3-auth-core-readiness.1 SOURCE CANDIDATE
+
+Package version: 2.2.3-auth-core-readiness.1
+Base: SLEEPEE v2.2.2 SECURITY HARDENING SOURCE CANDIDATE
+Status: SOURCE CANDIDATE / NOT PRODUCTION CERTIFIED
+
+Changes in this candidate:
+- Supabase Auth session is restored before any RLS-protected core-table access diagnostic.
+- Profile and role lookup occurs after session restoration.
+- Role-scoped six-table checks are skipped for unassigned accounts.
+- Per-table diagnostics distinguish verified, RLS/permission denied, authentication required, not found/exposed, network unavailable and query errors.
+- Database failure screen no longer blocks signed-out users from reaching login and allows local sign-out recovery.
+- Application workspace arrays are cleared when the signed-in user scope changes.
+- Removed the obsolete instruction to run a non-existent master-data seed SQL; master data must come from approved factory source records.
+- Added a public-portal return-to-application control; the root route still enforces the existing Auth/RLS application flow.
+- Application version is injected from package.json and checked against lockfile and metadata.
+- Added focused Auth/Core diagnostics and version-consistency tests.
+- Preserved the old project as reference-only; no legacy data layer was imported.
+
+Local verification results (actual commands run):
+- `node scripts/verify-all.mjs`: 61/61 PASS.
+- `node scripts/test-source-syntax.mjs`: 73 source files transpiled; 0 syntax errors (global TypeScript 5.8.3).
+- `node scripts/verify-release.mjs`: PASS.
+- `node scripts/test-migration-pairing.mjs`: PASS; 38 migrations paired with 38 verification scripts (001-038).
+- `node scripts/test-core-table-check-auth.mjs`: PASS; 23 assertions.
+- `node scripts/test-version-consistency.mjs`: PASS; 6 assertions.
+- `node scripts/test-public-portal-navigation.mjs`: PASS; 5 assertions.
+- `npm run typecheck`: NOT VERIFIED; npm dependencies were unavailable, and the global compiler reported missing `vite/client` type definitions.
+- `npm run build`: NOT VERIFIED; Vite dependencies were not installed.
+
+External execution and integration:
+- Supabase migrations 001-039: NOT EXECUTED by this package.
+- Live Supabase Auth/RLS/Storage/Realtime: NOT VERIFIED.
+- Backup/restore drill: NOT VERIFIED.
+- Browser end-to-end testing: NOT VERIFIED.
+- Physical printer/Browser Print: NOT VERIFIED.
+- GitHub push / Google AI Studio synchronization: NOT PERFORMED.
+
+SQL disposition:
+- Proposed migrations 001-038 remain review-only and must be reconciled with a live schema inventory.
+- Migration 039 is held as an unreconciled dynamic patch and must not be executed.
+- No final consolidated migration is included because the live database state has not been freshly inspected.
+
+Release decision: SOURCE CANDIDATE ONLY. This package is suitable for source review and GitHub synchronization, not a claim of production readiness or authorization to run SQL.

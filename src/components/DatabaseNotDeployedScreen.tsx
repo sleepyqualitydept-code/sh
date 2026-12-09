@@ -11,13 +11,15 @@ import {
   Copy,
   CheckCircle2,
   XCircle,
-  ShieldAlert
+  ShieldAlert,
+  LogOut
 } from 'lucide-react';
-import { DatabaseHealthStatus } from '../services/databaseHealthCheck.ts';
+import type { DatabaseHealthStatus } from '../services/databaseHealthCheck.ts';
 
 interface DatabaseNotDeployedScreenProps {
   health: DatabaseHealthStatus;
   onRetry: () => void;
+  onSignOut?: () => void;
 }
 
 const CORE_TABLES = [
@@ -29,7 +31,7 @@ const CORE_TABLES = [
   { key: 'hasWarrantyActivations', name: 'warranty_activations' }
 ] as const;
 
-export default function DatabaseNotDeployedScreen({ health, onRetry }: DatabaseNotDeployedScreenProps) {
+export default function DatabaseNotDeployedScreen({ health, onRetry, onSignOut }: DatabaseNotDeployedScreenProps) {
   const [copied, setCopied] = useState(false);
   const [validating, setValidating] = useState(false);
 
@@ -100,13 +102,26 @@ export default function DatabaseNotDeployedScreen({ health, onRetry }: DatabaseN
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {CORE_TABLES.map((table) => {
               const verified = health[table.key];
+              const diagnostic = health.tableDiagnostics?.[table.name as keyof typeof health.tableDiagnostics];
+              const statusText: Record<string, string> = {
+                verified: 'تم التحقق من الوصول',
+                permission_denied: 'رفض صلاحية RLS',
+                auth_required: 'الجلسة تحتاج تسجيل دخول',
+                not_found: 'الجدول غير موجود/غير ظاهر',
+                network_unavailable: 'تعذر الاتصال بالشبكة',
+                query_error: 'خطأ في الاستعلام',
+                not_checked: 'لم يتم الفحص'
+              };
               return (
-                <div key={table.key} className="p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between gap-3">
-                  <code className="text-slate-200">{table.name}</code>
-                  <span className={`flex items-center gap-1 ${verified ? 'text-emerald-400' : 'text-amber-300'}`}>
-                    {verified ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                    {verified ? 'تم التحقق' : 'غير متحقق'}
-                  </span>
+                <div key={table.key} className="p-3 bg-slate-900 border border-slate-800 rounded-xl flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <code className="text-slate-200">{table.name}</code>
+                    <span className={`flex items-center gap-1 ${verified ? 'text-emerald-400' : 'text-amber-300'}`}>
+                      {verified ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                      {statusText[diagnostic?.status || 'not_checked']}
+                    </span>
+                  </div>
+                  {diagnostic?.message && <p className="text-[10px] leading-5 text-slate-400 break-words">{diagnostic.message}</p>}
                 </div>
               );
             })}
@@ -135,6 +150,16 @@ export default function DatabaseNotDeployedScreen({ health, onRetry }: DatabaseN
             <RefreshCw className={`w-4 h-4 ${validating ? 'animate-spin' : ''}`} />
             <span>إعادة فحص الجداول</span>
           </button>
+
+          {onSignOut && (
+            <button
+              onClick={onSignOut}
+              className="px-4 py-3 bg-red-950/50 hover:bg-red-900/60 border border-red-500/30 text-red-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>تسجيل الخروج والعودة للدخول</span>
+            </button>
+          )}
 
           <button
             onClick={handleCopySafeInstructions}

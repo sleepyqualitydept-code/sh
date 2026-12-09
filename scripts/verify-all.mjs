@@ -60,6 +60,9 @@ const checks = [
   ['v2.2.0 BOM/Routing engineering detail comparison', 'scripts/test-v220-engineering-detail-comparison.mjs'],
   ['v2.2.1 machine master, machine-aware routing, immutable snapshots and Engineering Change', 'scripts/test-v221-machine-change-snapshot.mjs'],
   ['v2.2.2 SECURITY DEFINER fail-closed hardening', 'scripts/test-v222-security-hardening.mjs'],
+  ['Authenticated-first core-table checks and RLS diagnostics', 'scripts/test-core-table-check-auth.mjs'],
+  ['Centralized application version consistency', 'scripts/test-version-consistency.mjs'],
+  ['Public warranty portal navigation and privacy', 'scripts/test-public-portal-navigation.mjs'],
 ];
 
 let failed = 0;

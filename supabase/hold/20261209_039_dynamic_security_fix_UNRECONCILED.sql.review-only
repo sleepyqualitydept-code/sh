@@ -1,0 +1,125 @@
+-- SLEEPEE v2.2.2 - SECURITY FIX 039
+-- Purpose: make role checks fail-closed when get_current_user_role() returns NULL.
+-- Scope: existing SECURITY DEFINER functions in schema public only.
+-- Business logic, status transitions, BOM, routing, warranty policy and replacement policy are not changed.
+-- Run once in Supabase SQL Editor as the database owner. Transaction is atomic.
+
+BEGIN;
+
+DO $sleepee_fix$
+DECLARE
+    r record;
+    v_definition text;
+    v_fixed text;
+    v_changed integer := 0;
+BEGIN
+    -- Serialize concurrent attempts to apply this patch.
+    PERFORM pg_advisory_xact_lock(hashtext('sleepee-v2.2.2-security-fix-039'));
+
+    FOR r IN
+        SELECT p.oid, p.oid::regprocedure AS signature
+        FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public'
+          AND p.prosecdef = true
+          AND p.prokind = 'f'
+        ORDER BY p.oid
+    LOOP
+        v_definition := pg_get_functiondef(r.oid);
+        v_fixed := v_definition;
+
+        -- IF v_role NOT IN (...)  -> IF v_role IS NULL OR v_role NOT IN (...)
+        v_fixed := regexp_replace(
+            v_fixed,
+            '(?i)(IF[[:space:]]+)v_role([[:space:]]+)NOT[[:space:]]+IN[[:space:]]*\(',
+            '\1v_role IS NULL OR v_role NOT IN (',
+            'g'
+        );
+
+        -- IF public.get_current_user_role() NOT IN (...) -> explicit NULL rejection.
+        v_fixed := regexp_replace(
+            v_fixed,
+            '(?i)(IF[[:space:]]+)public\.get_current_user_role[[:space:]]*\(\)([[:space:]]+)NOT[[:space:]]+IN[[:space:]]*\(',
+            '\1public.get_current_user_role() IS NULL OR public.get_current_user_role() NOT IN (',
+            'g'
+        );
+        v_fixed := regexp_replace(
+            v_fixed,
+            '(?i)(IF[[:space:]]+)get_current_user_role[[:space:]]*\(\)([[:space:]]+)NOT[[:space:]]+IN[[:space:]]*\(',
+            '\1get_current_user_role() IS NULL OR get_current_user_role() NOT IN (',
+            'g'
+        );
+
+        -- IF v_role <> 'role' / != 'role' -> IS DISTINCT FROM (NULL-safe denial).
+        v_fixed := regexp_replace(
+            v_fixed,
+            '(?i)(IF[[:space:]]+)v_role[[:space:]]*(<>|!=)',
+            '\1v_role IS DISTINCT FROM',
+            'g'
+        );
+        v_fixed := regexp_replace(
+            v_fixed,
+            '(?i)(IF[[:space:]]+)public\.get_current_user_role[[:space:]]*\(\)[[:space:]]*(<>|!=)',
+            '\1public.get_current_user_role() IS DISTINCT FROM',
+            'g'
+        );
+        v_fixed := regexp_replace(
+            v_fixed,
+            '(?i)(IF[[:space:]]+)get_current_user_role[[:space:]]*\(\)[[:space:]]*(<>|!=)',
+            '\1get_current_user_role() IS DISTINCT FROM',
+            'g'
+        );
+
+        IF v_fixed IS DISTINCT FROM v_definition THEN
+            EXECUTE v_fixed;
+            v_changed := v_changed + 1;
+            RAISE NOTICE 'Hardened role guard: %', r.signature;
+        END IF;
+    END LOOP;
+
+    IF v_changed = 0 THEN
+        RAISE EXCEPTION 'SLEEPEE_FIX_039_ABORTED: no matching role guards were changed; inspect live function definitions.';
+    END IF;
+
+    -- Fail the whole transaction if a common NULL-vulnerable role guard remains.
+    IF EXISTS (
+        SELECT 1
+        FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public'
+          AND p.prosecdef = true
+          AND p.prokind = 'f'
+          AND (
+              pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+v_role[[:space:]]+NOT[[:space:]]+IN[[:space:]]*\('
+              OR pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+(public\.)?get_current_user_role[[:space:]]*\(\)[[:space:]]+NOT[[:space:]]+IN[[:space:]]*\('
+              OR pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+v_role[[:space:]]*(<>|!=)'
+              OR pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+(public\.)?get_current_user_role[[:space:]]*\(\)[[:space:]]*(<>|!=)'
+          )
+    ) THEN
+        RAISE EXCEPTION 'SLEEPEE_FIX_039_ABORTED: at least one NULL-vulnerable role guard remains.';
+    END IF;
+
+    RAISE NOTICE 'SLEEPEE_FIX_039: hardened % SECURITY DEFINER function(s).', v_changed;
+END;
+$sleepee_fix$;
+
+COMMIT;
+
+-- Post-deployment read-only confirmation:
+SELECT
+    p.oid::regprocedure AS function_signature,
+    p.prosecdef AS security_definer,
+    CASE
+      WHEN pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+v_role[[:space:]]+NOT[[:space:]]+IN[[:space:]]*\('
+        OR pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+(public\.)?get_current_user_role[[:space:]]*\(\)[[:space:]]+NOT[[:space:]]+IN[[:space:]]*\('
+        OR pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+v_role[[:space:]]*(<>|!=)'
+        OR pg_get_functiondef(p.oid) ~* 'IF[[:space:]]+(public\.)?get_current_user_role[[:space:]]*\(\)[[:space:]]*(<>|!=)'
+      THEN 'REVIEW_REQUIRED'
+      ELSE 'NO_COMMON_NULLABLE_ROLE_GUARD_FOUND'
+    END AS role_guard_check
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+  AND p.prosecdef = true
+  AND p.prokind = 'f'
+ORDER BY 1;

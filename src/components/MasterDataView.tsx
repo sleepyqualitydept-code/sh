@@ -100,15 +100,15 @@ export default function MasterDataView({
 
   return (
     <div className="space-y-6">
-      {/* Master Data Seed Warning */}
+      {/* Master Data Completeness Warning */}
       {(brands.length === 0 || models.length === 0 || categories.length === 0) && (
         <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-center gap-3 text-amber-800">
           <div className="p-2 bg-amber-100 rounded-lg">
             <Sliders className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-bold">{lang === 'ar' ? 'لم يتم تهيئة البيانات الأساسية' : 'Master Data Not Seeded'}</p>
-            <p className="text-xs opacity-80">{lang === 'ar' ? 'يرجى تشغيل ملف seed-master-data.sql لتفعيل النظام.' : 'Please execute seed-master-data.sql to initialize the platform.'}</p>
+            <p className="text-sm font-bold">{lang === 'ar' ? 'البيانات الأساسية غير مكتملة' : 'Master Data Incomplete'}</p>
+            <p className="text-xs opacity-80">{lang === 'ar' ? 'لا توجد سجلات أساسية كافية. أدخل العلامات والفئات والموديلات من مصدر المصنع المعتمد فقط؛ لا تستخدم Seed غير موثق أو بيانات افتراضية.' : 'Required master records are missing. Add brands, categories and models only from approved factory sources; do not run an unverified seed or use default data.'}</p>
           </div>
         </div>
       )}
